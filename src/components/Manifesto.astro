@@ -4,153 +4,157 @@ import { type Lang } from '@i18n/ui';
 interface Props { lang?: Lang; }
 const { lang = 'es' } = Astro.props;
 
-// Three short poster lines, in the spirit of "harder / stronger / faster"
-const lines =
-  lang === 'es'
-    ? ['Más limpio', 'Más seguro', 'Más rápido']
-    : ['Cleaner', 'Safer', 'Faster'];
-const caption =
-  lang === 'es'
-    ? 'Código que se entiende, aplicaciones que aguantan y entregas sin sustos.'
-    : 'Code you can read, apps that hold up and deliveries without surprises.';
+const es = lang === 'es';
+const pre = es ? 'Más' : 'More';
+const lines = es
+  ? [
+      { word: 'limpio', note: 'Código que otro puede leer y mantener.' },
+      { word: 'seguro', note: 'Revisado con ojos de ciberseguridad.' },
+      { word: 'rápido', note: 'Entregas cortas, sin sustos.' },
+    ]
+  : [
+      { word: 'readable', note: 'Code someone else can read and maintain.' },
+      { word: 'secure', note: 'Reviewed with a security mindset.' },
+      { word: 'reliable', note: 'Short deliveries, no surprises.' },
+    ];
+const kicker = es ? 'Cómo trabajo' : 'How I work';
 ---
 
-<section class="manifesto" aria-label={lines.join(', ')}>
-  <div class="manifesto-lines" aria-hidden="true">
-    {lines.map((line, i) => (
-      <p class="m-line" style={`--n: ${i}`}>
-        <span class="m-fill">{line}</span>
-        <span class="m-ghost">{line}</span>
-      </p>
-    ))}
+<section class="manifesto" aria-labelledby="manifesto-title">
+  <div class="container manifesto-inner">
+    <p class="m-kicker" id="manifesto-title">{kicker}</p>
+    <ol class="m-list">
+      {lines.map((line, i) => (
+        <li class="m-line" style={`--n: ${i}`}>
+          <span class="m-num" aria-hidden="true">0{i + 1}</span>
+          <span class="m-text">
+            <span class="m-pre">{pre}</span> <span class="m-word">{line.word}</span>
+          </span>
+          <span class="m-note">{line.note}</span>
+        </li>
+      ))}
+    </ol>
   </div>
-  <p class="manifesto-caption container">{caption}</p>
 </section>
 
 <style>
-  /* Full-bleed burgundy poster band. Same colours in both themes. */
+  /* Burgundy card band, same colours in both themes */
   .manifesto {
-    --band-bg: var(--color-burgundy);
     --band-fg: var(--color-cream);
-    position: relative;
-    overflow: hidden;
-    overflow: clip;
-    margin-block: clamp(2rem, 6vw, 5rem);
-    padding-block: clamp(3.5rem, 8vw, 6.5rem);
-    background: var(--band-bg);
+    --band-dim: color-mix(in srgb, var(--color-cream) 62%, transparent);
+    --band-line: color-mix(in srgb, var(--color-cream) 16%, transparent);
+    margin: clamp(1.5rem, 4vw, 3.5rem) clamp(0.75rem, 3vw, 2rem);
+    padding-block: clamp(2.75rem, 6vw, 4.5rem);
+    background:
+      radial-gradient(120% 140% at 0% 0%, var(--color-burgundy-lift) 0%, transparent 55%),
+      var(--color-burgundy);
     color: var(--band-fg);
-    border-radius: clamp(1.5rem, 5vw, 4rem);
-    margin-inline: clamp(0.5rem, 2vw, 1.5rem);
+    border-radius: clamp(1.25rem, 3vw, 2.25rem);
   }
 
-  .manifesto-lines {
-    display: grid;
-    gap: 0.04em;
-    font-family: var(--font-poster);
-    font-size: clamp(3.2rem, 13vw, 12rem);
-    line-height: 0.88;
+  .manifesto-inner {
+    max-width: 1000px;
+  }
+
+  .m-kicker {
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    white-space: nowrap;
+    color: var(--band-dim);
+  }
+
+  .m-list {
+    list-style: none;
+    border-top: 1px solid var(--band-line);
   }
 
   .m-line {
-    position: relative;
-    display: block;
-    width: max-content;
-    padding-inline: 0.15em;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 17rem);
+    align-items: baseline;
+    gap: clamp(0.75rem, 3vw, 2rem);
+    padding-block: clamp(0.9rem, 2.2vw, 1.4rem);
+    border-bottom: 1px solid var(--band-line);
   }
 
-  .m-line:nth-child(1) { justify-self: start; }
-  .m-line:nth-child(2) { justify-self: center; }
-  .m-line:nth-child(3) { justify-self: end; }
-
-  /* Solid cream text, with an outline copy underneath that shows while the
-     fill is still "printing" in from the left */
-  .m-fill {
-    position: relative;
-    z-index: 1;
-    display: block;
+  .m-num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--band-dim);
   }
 
-  .m-ghost {
-    position: absolute;
-    inset: 0;
-    padding-inline: 0.15em;
+  .m-text {
+    font-size: clamp(1.9rem, 4.6vw, 3.4rem);
+    line-height: 1.05;
+  }
+
+  .m-pre {
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--band-dim);
+  }
+
+  /* The key word "inks in" from left to right: a two-tone gradient clipped to
+     the text. Static (fully cream) where scroll timelines don't run. */
+  .m-word {
+    font-family: var(--font-display);
+    background: linear-gradient(90deg, var(--band-fg) 50%, color-mix(in srgb, var(--band-fg) 22%, transparent) 50%);
+    background-size: 200% 100%;
+    background-position: 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
     color: transparent;
-    -webkit-text-stroke: 0.02em color-mix(in srgb, var(--band-fg) 55%, transparent);
   }
 
-  .manifesto-caption {
-    margin-top: clamp(1.75rem, 4vw, 3rem);
-    max-width: 38rem;
-    font-size: clamp(0.95rem, 1.6vw, 1.15rem);
-    font-weight: 500;
-    color: color-mix(in srgb, var(--band-fg) 82%, transparent);
-    text-align: center;
+  .m-note {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--band-dim);
   }
 
-  /* ---------------------------------------------------------------
-     Scroll choreography (native scroll timelines, no JS):
-     - the lines slide in alternating directions while the band crosses
-       the screen;
-     - each line's solid fill wipes in from left to right, one after the
-       other, so the outline "prints" into cream.
-     Without support (or on touch / reduced motion) the band is static
-     and fully filled.
-  --------------------------------------------------------------- */
+  @media (max-width: 720px) {
+    .m-line {
+      grid-template-columns: 2rem minmax(0, 1fr);
+    }
+    .m-note {
+      grid-column: 2;
+    }
+  }
+
+  /* Desktop scroll choreography: each line slides in a little later than the
+     previous one and its word inks in. Touch / reduced motion: static. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-      .manifesto {
-        view-timeline-name: --manifesto;
-      }
-
       .m-line {
-        animation: m-slide linear both;
-        animation-timeline: --manifesto;
-        animation-range: entry 0% exit 100%;
+        animation: m-line-in linear both;
+        animation-timeline: view();
+        animation-range: entry calc(20% + var(--n) * 10%) cover calc(35% + var(--n) * 6%);
       }
 
-      .m-line:nth-child(2) {
-        animation-name: m-slide-reverse;
-      }
-
-      .m-fill {
-        animation: m-print linear both;
-        animation-timeline: --manifesto;
-        animation-range: entry calc(30% + var(--n) * 12%) cover calc(48% + var(--n) * 8%);
-      }
-
-      .manifesto {
-        animation: m-band linear both;
-        animation-timeline: --manifesto;
-        animation-range: entry 0% entry 100%;
+      .m-word {
+        animation: m-ink linear both;
+        animation-timeline: view();
+        animation-range: entry 60% cover 45%;
       }
     }
   }
 
-  @keyframes m-slide {
-    from { transform: translateX(-14vw); }
-    to   { transform: translateX(10vw); }
-  }
-
-  @keyframes m-slide-reverse {
-    from { transform: translateX(14vw); }
-    to   { transform: translateX(-10vw); }
-  }
-
-  @keyframes m-print {
-    from { clip-path: inset(0 100% 0 0); }
-    to   { clip-path: inset(0 0 0 0); }
-  }
-
-  /* The band itself opens up as it arrives: from a rounded card to full width */
-  @keyframes m-band {
+  @keyframes m-line-in {
     from {
-      transform: scale(0.92);
-      border-radius: 6rem;
+      opacity: 0;
+      translate: -2.5rem 0;
     }
     to {
-      transform: none;
+      opacity: 1;
+      translate: 0 0;
     }
+  }
+
+  @keyframes m-ink {
+    from { background-position: 100% 0; }
+    to   { background-position: 0 0; }
   }
 </style>
