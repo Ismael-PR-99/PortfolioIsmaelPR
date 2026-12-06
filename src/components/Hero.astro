@@ -1,5 +1,6 @@
 ---
 import Cat from '@components/Cat.astro';
+import CatBed from '@components/CatBed.astro';
 import { getNowPath } from '@i18n/utils';
 import { BASE_URL, PROFILE, SOCIALS } from '@config/site';
 import { type Lang } from '@i18n/ui';
@@ -116,8 +117,9 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
     <div class="hero-visual" style="--i: 3">
       <figure class="portrait">
         <Cat pose="sleep" coat="calico" theme="light" at="left: 0.5rem" />
-        <Cat pose="play" coat="grey" theme="dark" at="left: calc(0.25rem + 104px)" />
-        <Cat pose="play" coat="calico" theme="dark" at="left: 0.25rem" flip noYarn delay={0.7} />
+        <CatBed theme="dark" at="left: calc(0.25rem - var(--cat-w) * 0.2)" />
+        <Cat pose="sleep" coat="grey" theme="dark" at="left: calc(0.25rem + var(--cat-w) * 0.7)" bed />
+        <Cat pose="sleep" coat="calico" theme="dark" at="left: 0.25rem" flip bed />
         <span class="portrait-frame" aria-hidden="true"></span>
 
         <picture>
@@ -728,8 +730,14 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
       order: -1;
     }
 
+    /* Shift left by half the frame offset so photo + frame sit centred */
     .portrait {
       width: min(100%, 260px);
+      translate: -6px 0;
+    }
+
+    .portrait-frame {
+      translate: 12px 12px;
     }
 
     .hero-bio {
@@ -737,10 +745,16 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
     }
   }
 
+  /* Phone: the card spans the bottom of the photo, centred, instead of
+     hanging off the left corner */
   @media (max-width: 520px) {
     .now-card {
-      left: 0;
-      max-width: 12rem;
+      left: 0.6rem;
+      right: 0.6rem;
+      bottom: 0.7rem;
+      max-width: none;
+      align-items: center;
+      text-align: center;
     }
   }
 </style>

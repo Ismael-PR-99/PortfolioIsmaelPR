@@ -77,7 +77,9 @@ const imageBase = (image: string) => `${BASE_URL}${image.replace(/\.\w+$/, '')}`
         const brand = !project.image && project.brand;
         // Screenshot without a public URL yet (e.g. site awaiting its domain): shown, not linked.
         const Shot = projectUrl ? 'a' : 'div';
-        const brandHost = brand ? (({ host, pathname }) => host.replace(/^www\./, '') + pathname.replace(/\/$/, ''))(new URL(brand.url)) : '';
+        const brandUrl = brand ? new URL(brand.url) : null;
+        const brandHost = brandUrl ? brandUrl.host.replace(/^www\./, '') : '';
+        const brandPath = brandUrl ? brandUrl.pathname.replace(/\/$/, '') : '';
 
         return (
           <Fragment>
@@ -169,7 +171,7 @@ const imageBase = (image: string) => `${BASE_URL}${image.replace(/\.\w+$/, '')}`
                   <span class="brand-cta">{localise(brand.cta)}</span>
                   <span class="brand-note">{localise(brand.note)}</span>
                   <span class="brand-url">
-                    {brandHost}
+                    <span>{brandHost}<span class="brand-path">{brandPath}</span></span>
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
                       <polyline points="15 3 21 3 21 9" />
@@ -462,6 +464,13 @@ const imageBase = (image: string) => `${BASE_URL}${image.replace(/\.\w+$/, '')}`
     font-size: 0.7rem;
     color: #f3e7d7;
     overflow-wrap: anywhere;
+  }
+
+  /* On a phone the path would wrap mid-word: the domain alone is enough */
+  @media (max-width: 520px) {
+    .brand-path {
+      display: none;
+    }
   }
 
   @media (hover: hover) {

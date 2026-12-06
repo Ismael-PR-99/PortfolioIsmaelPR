@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { SITE_URL, BASE_URL, PROFILE, SOCIALS } from '@config/site';
 import { type Lang, getAlternateLang, getAlternatePath } from '@i18n/utils';
 import Smoke from '@components/Smoke.astro';
+import CatBrain from '@components/CatBrain.astro';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import SocialLinks from '@components/SocialLinks.astro';
@@ -139,6 +140,7 @@ const jsonLd = {
       <slot />
     </main>
     <Footer lang={lang} />
+    <CatBrain />
 
     <script>
       // One observer for every [data-reveal] on the page. Individual sections
