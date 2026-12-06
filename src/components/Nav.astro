@@ -433,4 +433,27 @@ const navLinks = [
       padding: 0.42rem 0.8rem;
     }
   }
+
+  /* iPhone SE and other 320px phones: everything has to fit on one row */
+  @media (max-width: 380px) {
+    .nav-actions {
+      gap: 0.4rem;
+    }
+    .nav-logo-text,
+    .nav-logo-dot {
+      display: none;
+    }
+    .nav-cta {
+      padding: 0.4rem 0.65rem;
+      font-size: 0.78rem;
+    }
+  }
+
+  /* Hint that the section strip scrolls sideways */
+  @media (max-width: 1080px) {
+    .nav-sections {
+      -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+      mask-image: linear-gradient(90deg, #000 85%, transparent);
+    }
+  }
 </style>

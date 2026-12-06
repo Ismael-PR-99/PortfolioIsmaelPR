@@ -167,6 +167,17 @@ html[data-theme='dark'] {
   padding: 0;
 }
 
+/* Size of the decorative cats; pairs are spaced by it (see Cat.astro) */
+:root {
+  --cat-w: 120px;
+}
+
+@media (max-width: 560px) {
+  :root {
+    --cat-w: 88px;
+  }
+}
+
 html {
   /* Fixed header: 64px bar, plus a 40px section strip below 1080px */
   --nav-h: calc(64px + env(safe-area-inset-top, 0px));
