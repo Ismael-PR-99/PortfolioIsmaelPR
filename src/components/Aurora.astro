@@ -64,20 +64,20 @@
       // Two bands — lime and cyan — blended by the warp itself rather than a
       // fixed ratio, so the transition between them drifts and folds instead
       // of reading as a flat gradient.
-      // Light theme: a translucent wash of brand blue and warm orange over
+      // Light theme: a translucent wash of teal and burgundy over
       // the cream page, output premultiplied so the page shows through.
-      vec3 blue   = vec3(0.122, 0.310, 0.820);
-      vec3 orange = vec3(0.949, 0.420, 0.227);
-      // Dark theme: same two hues, lifted so they glow against the navy page
-      blue   = mix(blue,   vec3(0.38, 0.56, 1.0),  u_dark);
-      orange = mix(orange, vec3(1.0, 0.52, 0.30),  u_dark);
+      vec3 blue   = vec3(0.0, 0.275, 0.263);   // teal #004643
+      vec3 orange = vec3(0.290, 0.004, 0.039); // burgundy #4A010A
+      // Dark theme: teal lifted to a sea-green glow, burgundy to a wine red
+      blue   = mix(blue,   vec3(0.20, 0.52, 0.46), u_dark);
+      orange = mix(orange, vec3(0.62, 0.12, 0.18), u_dark);
       vec3 col = mix(blue, orange, smoothstep(0.4, 0.85, r.x));
 
       // Flowing curtains: bright folds that slide through the field, so the
       // light has structure and movement instead of being one soft cloud.
       float rib = 0.5 + 0.5 * sin(p.x * 3.2 + f * 6.5 + r.y * 4.0 - t * 7.0);
       rib = rib * rib * rib;
-      col = mix(col, vec3(0.62, 0.76, 1.0), rib * 0.18 * u_dark);
+      col = mix(col, vec3(0.95, 0.89, 0.78), rib * 0.16 * u_dark); // cream folds
 
       // Three pools of light. They migrate down the page as it scrolls, so
       // the backdrop changes character from section to section, and a fourth

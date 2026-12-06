@@ -1,0 +1,156 @@
+---
+import { type Lang } from '@i18n/ui';
+
+interface Props { lang?: Lang; }
+const { lang = 'es' } = Astro.props;
+
+// Three short poster lines, in the spirit of "harder / stronger / faster"
+const lines =
+  lang === 'es'
+    ? ['Más limpio', 'Más seguro', 'Más rápido']
+    : ['Cleaner', 'Safer', 'Faster'];
+const caption =
+  lang === 'es'
+    ? 'Código que se entiende, aplicaciones que aguantan y entregas sin sustos.'
+    : 'Code you can read, apps that hold up and deliveries without surprises.';
+---
+
+<section class="manifesto" aria-label={lines.join(', ')}>
+  <div class="manifesto-lines" aria-hidden="true">
+    {lines.map((line, i) => (
+      <p class="m-line" style={`--n: ${i}`}>
+        <span class="m-fill">{line}</span>
+        <span class="m-ghost">{line}</span>
+      </p>
+    ))}
+  </div>
+  <p class="manifesto-caption container">{caption}</p>
+</section>
+
+<style>
+  /* Full-bleed burgundy poster band. Same colours in both themes. */
+  .manifesto {
+    --band-bg: var(--color-burgundy);
+    --band-fg: var(--color-cream);
+    position: relative;
+    overflow: hidden;
+    overflow: clip;
+    margin-block: clamp(2rem, 6vw, 5rem);
+    padding-block: clamp(3.5rem, 8vw, 6.5rem);
+    background: var(--band-bg);
+    color: var(--band-fg);
+    border-radius: clamp(1.5rem, 5vw, 4rem);
+    margin-inline: clamp(0.5rem, 2vw, 1.5rem);
+  }
+
+  .manifesto-lines {
+    display: grid;
+    gap: 0.04em;
+    font-family: var(--font-poster);
+    font-size: clamp(3.2rem, 13vw, 12rem);
+    line-height: 0.88;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .m-line {
+    position: relative;
+    display: block;
+    width: max-content;
+    padding-inline: 0.15em;
+  }
+
+  .m-line:nth-child(1) { justify-self: start; }
+  .m-line:nth-child(2) { justify-self: center; }
+  .m-line:nth-child(3) { justify-self: end; }
+
+  /* Solid cream text, with an outline copy underneath that shows while the
+     fill is still "printing" in from the left */
+  .m-fill {
+    position: relative;
+    z-index: 1;
+    display: block;
+  }
+
+  .m-ghost {
+    position: absolute;
+    inset: 0;
+    padding-inline: 0.15em;
+    color: transparent;
+    -webkit-text-stroke: 0.02em color-mix(in srgb, var(--band-fg) 55%, transparent);
+  }
+
+  .manifesto-caption {
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+    max-width: 38rem;
+    font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+    font-weight: 500;
+    color: color-mix(in srgb, var(--band-fg) 82%, transparent);
+    text-align: center;
+  }
+
+  /* ---------------------------------------------------------------
+     Scroll choreography (native scroll timelines, no JS):
+     - the lines slide in alternating directions while the band crosses
+       the screen;
+     - each line's solid fill wipes in from left to right, one after the
+       other, so the outline "prints" into cream.
+     Without support (or on touch / reduced motion) the band is static
+     and fully filled.
+  --------------------------------------------------------------- */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+      .manifesto {
+        view-timeline-name: --manifesto;
+      }
+
+      .m-line {
+        animation: m-slide linear both;
+        animation-timeline: --manifesto;
+        animation-range: entry 0% exit 100%;
+      }
+
+      .m-line:nth-child(2) {
+        animation-name: m-slide-reverse;
+      }
+
+      .m-fill {
+        animation: m-print linear both;
+        animation-timeline: --manifesto;
+        animation-range: entry calc(30% + var(--n) * 12%) cover calc(48% + var(--n) * 8%);
+      }
+
+      .manifesto {
+        animation: m-band linear both;
+        animation-timeline: --manifesto;
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+
+  @keyframes m-slide {
+    from { transform: translateX(-14vw); }
+    to   { transform: translateX(10vw); }
+  }
+
+  @keyframes m-slide-reverse {
+    from { transform: translateX(14vw); }
+    to   { transform: translateX(-10vw); }
+  }
+
+  @keyframes m-print {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+  }
+
+  /* The band itself opens up as it arrives: from a rounded card to full width */
+  @keyframes m-band {
+    from {
+      transform: scale(0.92);
+      border-radius: 6rem;
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>

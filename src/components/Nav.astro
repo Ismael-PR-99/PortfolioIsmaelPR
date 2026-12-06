@@ -4,7 +4,7 @@
 // handled on the studio site, so those links go straight to it.
 import { type Lang } from '@i18n/ui';
 import { getAlternateLang, getAlternatePath, getHomePath } from '@i18n/utils';
-import { STUDIO_URL } from '@config/site';
+import { BASE_URL, STUDIO_URL } from '@config/site';
 import ThemeToggle from '@components/ThemeToggle.astro';
 
 interface Props {
@@ -30,6 +30,7 @@ const navLinks = [
 <header class="nav-header" role="banner">
   <nav class="nav-inner container" aria-label={es ? 'Navegación principal' : 'Main navigation'}>
     <a href={home} class="nav-logo" aria-label={es ? 'Inicio' : 'Home'}>
+      <img class="nav-logo-mark" src={`${BASE_URL}/favicon.svg`} alt="" width="30" height="30" />
       <span class="nav-logo-text">IPR</span>
       <span class="nav-logo-dot" aria-hidden="true"></span>
     </a>
@@ -192,11 +193,26 @@ const navLinks = [
     gap: 4px;
     flex: none;
     text-decoration: none;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.1rem;
+    font-family: var(--font-poster);
+    font-weight: 400;
+    font-size: 1.2rem;
     color: var(--color-text);
-    letter-spacing: -0.02em;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-logo-mark {
+    display: block;
+    width: 30px;
+    height: 30px;
+    margin-right: 6px;
+    border-radius: 8px;
+    transition: rotate 400ms var(--ease-out-soft);
+  }
+
+  @media (hover: hover) {
+    .nav-logo:hover .nav-logo-mark {
+      rotate: -10deg;
+    }
   }
 
   .nav-logo-dot {
