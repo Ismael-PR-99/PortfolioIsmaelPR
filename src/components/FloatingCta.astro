@@ -70,9 +70,9 @@ const es = lang === 'es';
     font-size: 0.85rem;
     font-weight: 600;
     text-decoration: none;
-    color: var(--color-on-accent);
+    color: var(--color-on-cta);
     background: var(--color-cta);
-    box-shadow: 0 10px 28px #f26b3a59;
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--color-cta) 35%, transparent);
     opacity: 0;
     transform: translateY(16px);
     pointer-events: none;
@@ -89,8 +89,8 @@ const es = lang === 'es';
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 0 #ffffffb3;
+    background: currentColor;
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 70%, transparent);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -100,7 +100,7 @@ const es = lang === 'es';
   }
 
   @keyframes fcta-pulse {
-    to { box-shadow: 0 0 0 9px #ffffff00; }
+    to { box-shadow: 0 0 0 9px transparent; }
   }
 
   @media (hover: hover) {

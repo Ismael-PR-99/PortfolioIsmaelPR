@@ -31,11 +31,13 @@ const frameTech = ['Java', 'Laravel', 'React', 'Python', 'PostgreSQL'];
 // Split the name at build time so each letter can carry its own animation
 // delay. Done here rather than in a client script so the markup ships whole
 // and the entrance stays pure CSS.
-const nameLetters = [...PROFILE.name].map((char, i) => ({
-  char,
-  isSpace: char === ' ',
-  i,
-}));
+// Grouped by word: each word stays on one line (letters are inline-blocks, so
+// without the group a line could break mid-word) and drifts on its own when
+// the hero scrolls away.
+let letterIndex = 0;
+const nameWords = PROFILE.name.split(' ').map((word) =>
+  [...word].map((char) => ({ char, i: letterIndex++ }))
+);
 ---
 
 <section id="hero" class="hero-section">
@@ -51,17 +53,16 @@ const nameLetters = [...PROFILE.name].map((char, i) => ({
         <span class="hero-greeting">{t('hero.greeting')}</span>
         <span class="name-letters" aria-label={PROFILE.name}>
           {
-            nameLetters.map(({ char, isSpace, i }) =>
-              isSpace ? (
-                <span class="letter-space" aria-hidden="true">
-                  {' '}
+            nameWords.map((letters, w) => (
+              <>
+                <span class="hw" style={`--w: ${w}`} aria-hidden="true">
+                  {letters.map(({ char, i }) => (
+                    <span class="letter" style={`--l: ${i}`}>{char}</span>
+                  ))}
                 </span>
-              ) : (
-                <span class="letter" style={`--l: ${i}`} aria-hidden="true">
-                  {char}
-                </span>
-              )
-            )
+                {w < nameWords.length - 1 && ' '}
+              </>
+            ))
           }
         </span>
       </h1>
@@ -276,13 +277,26 @@ const nameLetters = [...PROFILE.name].map((char, i) => ({
   }
 
   @keyframes letter-wave {
-    0%, 22%, 100% { color: var(--color-text); }
-    10% { color: var(--color-accent); }
+    0%, 22%, 100% { color: var(--word-color, var(--color-text)); }
+    10% { color: var(--color-second); }
   }
 
-  .letter-space {
+  /* Poster name: one word per line, three voices — solid, burgundy, outline */
+  .hw {
     display: inline-block;
-    width: 0.28em;
+    white-space: nowrap;
+    --word-color: var(--color-text);
+    color: var(--word-color);
+  }
+
+  .hw:nth-of-type(2) {
+    --word-color: var(--color-accent);
+  }
+
+  .hw:nth-of-type(3) .letter {
+    color: transparent;
+    -webkit-text-stroke: 0.03em var(--color-text);
+    animation-name: letter-in;
   }
 
   @keyframes letter-in {
@@ -371,16 +385,17 @@ const nameLetters = [...PROFILE.name].map((char, i) => ({
   }
 
   .hero-name {
-    font-family: var(--font-display);
-    font-size: clamp(2.3rem, 5.2vw, 4rem);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.04em;
-    text-wrap: balance;
+    font-family: var(--font-poster);
+    font-size: clamp(3rem, 7.4vw, 6.4rem);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
   }
 
   .hero-greeting {
     display: block;
+    text-transform: none;
     font-family: var(--font-body);
     font-size: clamp(0.95rem, 1.6vw, 1.1rem);
     font-weight: 400;
@@ -496,9 +511,9 @@ const nameLetters = [...PROFILE.name].map((char, i) => ({
   .portrait-frame {
     position: absolute;
     inset: 0;
-    translate: 14px 14px;
-    border: 1px solid var(--color-border-accent);
-    border-radius: var(--radius-lg);
+    translate: 16px 16px;
+    background: var(--color-burgundy);
+    border-radius: var(--radius-xl);
     z-index: -1;
   }
 
@@ -507,7 +522,7 @@ const nameLetters = [...PROFILE.name].map((char, i) => ({
     height: 100%;
     object-fit: cover;
     object-position: center 18%;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     border: 1px solid var(--color-border-strong);
     background: var(--color-bg-elevated);
     display: block;
@@ -618,6 +633,65 @@ const nameLetters = [...PROFILE.name].map((char, i) => ({
   @keyframes cue-sweep {
     0% { transform: translateX(-100%); }
     60%, 100% { transform: translateX(100%); }
+  }
+
+  /* ---------------------------------------------------------------
+     Scrolling away from the hero (mouse devices, native scroll
+     timelines): the name's words slide apart, the portrait tilts back
+     and the copy fades. No JS, no scroll listener; browsers without
+     scroll timelines keep the static hero.
+  --------------------------------------------------------------- */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+      .hero-section {
+        view-timeline-name: --hero;
+      }
+
+      .hw {
+        animation: hero-word-drift linear both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 85%;
+      }
+
+      .portrait {
+        animation: hero-portrait-away linear both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 90%;
+      }
+
+      /* keeps the entrance (hero-rise) and adds the scroll-out on top */
+      .hero-bio,
+      .hero-chips,
+      .hero-stats {
+        animation:
+          hero-rise 0.7s var(--ease-out-soft) both,
+          hero-fade-away linear both;
+        animation-delay: calc(var(--i, 0) * 90ms), 0s;
+        animation-timeline: auto, --hero;
+        animation-range: normal, exit 0% exit 60%;
+      }
+    }
+  }
+
+  @keyframes hero-word-drift {
+    to {
+      transform: translateX(calc((var(--w) - 1) * 18vw + 6vw));
+      opacity: 0.15;
+    }
+  }
+
+  @keyframes hero-portrait-away {
+    to {
+      transform: translateY(-6%) rotate(-6deg) scale(0.86);
+      opacity: 0.4;
+    }
+  }
+
+  @keyframes hero-fade-away {
+    to {
+      opacity: 0;
+      transform: translateY(-2rem);
+    }
   }
 
   /* ---- Responsive ---- */

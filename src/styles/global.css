@@ -1,53 +1,85 @@
 @import 'tailwindcss';
 
-/* Self-hosted variable fonts — no render-blocking request to Google's CDN.
-   Every subset is emitted, but unicode-range means the browser only ever
-   downloads the latin ones for this site's Spanish/English content. */
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/space-grotesk';
+/* Self-hosted fonts — no request to Google's CDN. unicode-range means the
+   browser only downloads the latin subsets this site actually uses.
+   Display = Ragick (paid licence). Until its files are in public/fonts and
+   the @font-face below is enabled, Paytone One stands in: same heavy, rounded
+   logo feel. Poster = BOB; Black Ops One (chamfered, stencil cuts) stands in.
+   Body = Poppins. */
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource/paytone-one/400.css';
+@import '@fontsource/black-ops-one/400.css';
+
+/* Licensed fonts: drop the files in public/fonts and uncomment.
+@font-face {
+  font-family: 'Ragick';
+  src: url('/PortfolioIsmaelPR/fonts/ragick.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BOB';
+  src: url('/PortfolioIsmaelPR/fonts/bob.woff2') format('woff2');
+  font-display: swap;
+}
+*/
 
 @theme {
-  /* Surfaces — warm cream, not clinical white: close and trustworthy */
-  --color-bg: #faf7f2;
-  --color-bg-elevated: #ffffff;
-  --color-bg-card: #f4efe7;
-  --color-bg-sunken: #f1ebe2;
+  /* Palette (fixed, theme-independent): retro, warm, premium */
+  --color-burgundy: #4a010a;
+  --color-burgundy-lift: #7a1220;
+  --color-cream: #f2e3c6;
+  --color-paper: #f0ede5;
+  --color-forest: #203c35;
+  --color-teal: #004643;
 
-  /* Brand: trust blue. Action: warm orange (buttons only) */
-  --color-accent: #1f4fd1;
-  --color-accent-dim: #1a43b3;
-  --color-accent-deep: #9db4f0;
-  --color-cta: #f26b3a;
-  --color-cta-hover: #e2592a;
-  --color-on-accent: #ffffff;
+  /* Surfaces (light theme): off-white paper, cream cards */
+  --color-bg: #f0ede5;
+  --color-bg-elevated: #f7f4ee;
+  --color-bg-card: #e9e3d6;
+  --color-bg-sunken: #e6dfd0;
 
-  /* Text */
-  --color-text: #0f1e33;
-  --color-text-muted: #46536a;
-  --color-text-faint: #6b7385;
+  /* Brand: burgundy for marks, teal as the second voice */
+  --color-accent: #4a010a;
+  --color-accent-dim: #6b0f1a;
+  --color-accent-deep: #c9a9a0;
+  --color-cta: #4a010a;
+  --color-cta-hover: #6b0f1a;
+  --color-on-accent: #f2e3c6;
+  --color-on-cta: #f2e3c6;
+  --color-second: #004643;
+
+  /* Text: deep forest, never black */
+  --color-text: #14302a;
+  --color-text-muted: #3d5a52;
+  --color-text-faint: #5c736b;
 
   /* Lines */
-  --color-border: #e8e1d6;
-  --color-border-strong: #d6ccbe;
-  --color-border-accent: #1f4fd140;
+  --color-border: #dcd4c4;
+  --color-border-strong: #c7bca7;
+  --color-border-accent: #4a010a40;
 
   /* Typography */
-  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-display: 'Ragick', 'Paytone One', 'Poppins', system-ui, sans-serif;
+  --font-poster: 'BOB', 'Black Ops One', Impact, 'Arial Black', sans-serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
 
   /* Spacing scale */
   --section-padding: clamp(4.5rem, 9vw, 8.5rem);
 
-  /* Radii */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  /* Radii: soft, like the palette cards */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 2rem;
 
   /* Shadows */
-  --shadow-accent: 0 8px 24px #1f4fd126;
-  --shadow-card: 0 10px 30px #0f1e3314;
+  --shadow-accent: 0 8px 24px #4a010a26;
+  --shadow-card: 0 10px 30px #14302a14;
 
   /* Transitions */
   --transition-fast: 150ms ease;
@@ -60,60 +92,61 @@
 
 /* ---------------------------------------------------------------
    Theme tokens that don't need Tailwind utilities, plus the dark theme.
-   Dark is a deep ink-navy (not pure black) so the brand blue and the
-   orange CTA keep their meaning; text is a soft off-white, never #fff.
-   The theme is set on <html data-theme> by the inline script in BaseLayout
-   before first paint, so there is no flash.
+   Dark is a deep forest green (not black): cream text, cream buttons,
+   burgundy kept for the big poster bands. Set on <html data-theme> by
+   the inline script in BaseLayout before first paint, so no flash.
 --------------------------------------------------------------- */
 :root {
   color-scheme: light;
   accent-color: var(--color-accent-solid);
-  /* Blue used as a fill behind white text (the bright accent is for text/lines) */
-  --color-accent-solid: #1f4fd1;
-  --tint-blue: #e9effd;
-  --chip-warn-bg: #fef3c7;
-  --chip-warn-fg: #a15c07;
-  --chip-danger-bg: #fee4e2;
-  --chip-danger-fg: #b42318;
-  --tag-sky: #0369a1;
-  --tag-violet: #6d28d9;
-  --shadow-photo: 0 36px 70px -30px #0f1e3366;
+  /* Burgundy used as a fill behind cream text */
+  --color-accent-solid: #4a010a;
+  --tint-blue: #e7ddcc;
+  --chip-warn-bg: #f2e3c6;
+  --chip-warn-fg: #7a4a06;
+  --chip-danger-bg: #f3d9d6;
+  --chip-danger-fg: #8a1424;
+  --tag-sky: #004643;
+  --tag-violet: #4a010a;
+  --shadow-photo: 0 36px 70px -30px #14302a66;
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-bg: #0a0f1c;
-  --color-bg-elevated: #121a2c;
-  --color-bg-card: #0f1626;
-  --color-bg-sunken: #0d1424;
+  --color-bg: #0e1a17;
+  --color-bg-elevated: #172a25;
+  --color-bg-card: #13241f;
+  --color-bg-sunken: #0b1613;
 
-  --color-accent: #7ba0ff;
-  --color-accent-dim: #94b3ff;
-  --color-accent-deep: #2a3f78;
-  --color-accent-solid: #2f5fe0;
-  --color-cta: #f26b3a;
-  --color-cta-hover: #ff7c4d;
-  --color-on-accent: #ffffff;
+  --color-accent: #f2e3c6;
+  --color-accent-dim: #fff3dc;
+  --color-accent-deep: #35574d;
+  --color-accent-solid: #4a010a;
+  --color-cta: #f2e3c6;
+  --color-cta-hover: #fff3dc;
+  --color-on-accent: #f2e3c6;
+  --color-on-cta: #4a010a;
+  --color-second: #8fc4b6;
 
-  --color-text: #e8edf7;
-  --color-text-muted: #a9b4c9;
-  --color-text-faint: #7f8aa1;
+  --color-text: #f0ede5;
+  --color-text-muted: #cfc6b0;
+  --color-text-faint: #9a9583;
 
-  --color-border: #1c2840;
-  --color-border-strong: #2a3a58;
+  --color-border: #22372f;
+  --color-border-strong: #33514a;
   --color-border-accent: color-mix(in srgb, var(--color-accent) 30%, transparent);
 
-  --shadow-accent: 0 8px 24px #7ba0ff26;
+  --shadow-accent: 0 8px 24px #f2e3c626;
   --shadow-card: 0 12px 32px #00000066;
 
-  --tint-blue: #131e38;
+  --tint-blue: #172a25;
   --chip-warn-bg: #3a2a0b;
-  --chip-warn-fg: #fbbf4a;
-  --chip-danger-bg: #3d1717;
-  --chip-danger-fg: #ff8a80;
-  --tag-sky: #5cc8f5;
-  --tag-violet: #b79cff;
+  --chip-warn-fg: #f2c97a;
+  --chip-danger-bg: #3d1218;
+  --chip-danger-fg: #ff9aa5;
+  --tag-sky: #8fc4b6;
+  --tag-violet: #e8b4ae;
   --shadow-photo: 0 40px 80px -30px #000000cc;
 }
 
@@ -148,6 +181,8 @@ html {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Paytone One / Black Ops One ship one weight: never fake a bold */
+  font-synthesis-weight: none;
 }
 
 body {
@@ -312,10 +347,10 @@ main > section:not(:first-child):not(#stack)::after {
 
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 4.4vw, 3.1rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
   color: var(--color-text);
   text-wrap: balance;
 }
@@ -416,10 +451,11 @@ main > section:not(:first-child):not(#stack)::after {
 --------------------------------------------------------------- */
 .btn {
   display: inline-flex;
+  font-family: var(--font-body);
   align-items: center;
   gap: 0.5rem;
   padding: 0.7rem 1.4rem;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -441,14 +477,14 @@ main > section:not(:first-child):not(#stack)::after {
 
 .btn-primary {
   background: var(--color-cta);
-  color: var(--color-on-accent);
-  box-shadow: 0 6px 18px #f26b3a40;
+  color: var(--color-on-cta);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-cta) 30%, transparent);
 }
 
 @media (hover: hover) {
   .btn-primary:hover {
     background: var(--color-cta-hover);
-    box-shadow: 0 10px 26px #f26b3a59;
+    box-shadow: 0 10px 26px color-mix(in srgb, var(--color-cta) 40%, transparent);
   }
 }
 
@@ -597,6 +633,114 @@ a, button, summary, label, input, select {
         transform: none;
       }
     }
+  }
+}
+
+/* ---------------------------------------------------------------
+   Scroll choreography (2026-12 redesign)
+   All native scroll timelines: they track the scrollbar exactly, cost no
+   JS and degrade to a static page where unsupported. They animate the
+   individual transform properties (translate / rotate / scale) so they
+   compose with the transforms the reveal and tilt effects already own.
+--------------------------------------------------------------- */
+
+/* Reading progress: a burgundy/cream bar under the nav */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 4px;
+  z-index: 9998;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--color-burgundy), var(--color-burgundy-lift) 60%, var(--color-cream));
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      display: block;
+      animation: progress-grow linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes progress-grow {
+  to { transform: scaleX(1); }
+}
+
+/* Section numbers in the poster face */
+.section-index {
+  font-family: var(--font-poster);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    /* Project screenshots land like prints dropped on a table */
+    .project-shot {
+      animation: shot-land linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+
+    @keyframes shot-land {
+      from {
+        translate: 0 5rem;
+        rotate: -5deg;
+        scale: 0.86;
+      }
+      to {
+        translate: 0 0;
+        rotate: 0deg;
+        scale: 1;
+      }
+    }
+
+    /* Even projects tip the other way */
+    .project:nth-of-type(even) .project-shot {
+      animation-name: shot-land-alt;
+    }
+
+    @keyframes shot-land-alt {
+      from {
+        translate: 0 5rem;
+        rotate: 5deg;
+        scale: 0.86;
+      }
+      to {
+        translate: 0 0;
+        rotate: 0deg;
+        scale: 1;
+      }
+    }
+
+    /* Stack rows slide in from alternating sides */
+    .stack-row {
+      animation: row-in-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    .stack-row:nth-child(even) {
+      animation-name: row-in-right;
+    }
+
+    @keyframes row-in-left {
+      from { translate: -8vw 0; }
+      to   { translate: 0 0; }
+    }
+
+    @keyframes row-in-right {
+      from { translate: 8vw 0; }
+      to   { translate: 0 0; }
+    }
+
   }
 }
 

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">Piña — Ismael Piña Ramos</title>
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="22%" r="95%">
+      <stop offset="0" stop-color="#7a1220"/>
+      <stop offset="0.55" stop-color="#4a010a"/>
+      <stop offset="1" stop-color="#2e0006"/>
+    </radialGradient>
+    <radialGradient id="body" cx="38%" cy="34%" r="75%">
+      <stop offset="0" stop-color="#fff6e4"/>
+      <stop offset="0.55" stop-color="#f2e3c6"/>
+      <stop offset="1" stop-color="#d9bf8f"/>
+    </radialGradient>
+    <linearGradient id="leafDark" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#004643"/>
+      <stop offset="1" stop-color="#2f6f62"/>
+    </linearGradient>
+    <linearGradient id="leafMid" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#203c35"/>
+      <stop offset="1" stop-color="#5f9e8f"/>
+    </linearGradient>
+    <linearGradient id="leafLight" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2f6f62"/>
+      <stop offset="1" stop-color="#9fd0c2"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0.45" stop-color="#4a010a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#4a010a" stop-opacity="0.28"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <clipPath id="fruit">
+      <ellipse cx="256" cy="334" rx="116" ry="138"/>
+    </clipPath>
+    <pattern id="lattice" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(45 256 334)">
+      <path d="M0 0H46M0 0V46" stroke="#4a010a" stroke-width="5" stroke-opacity="0.38"/>
+      <circle cx="23" cy="23" r="5.5" fill="#4a010a" fill-opacity="0.55"/>
+      <circle cx="21" cy="21" r="2" fill="#fff6e4" fill-opacity="0.8"/>
+    </pattern>
+  </defs>
+
+  <!-- Card -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Print-offset ring, like the portrait frame -->
+  <rect x="22" y="22" width="468" height="468" rx="94" fill="none" stroke="#f2e3c6" stroke-opacity="0.14" stroke-width="3"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="262" cy="478" rx="104" ry="14" fill="#1a0003" opacity="0.45"/>
+
+  <!-- Crown: back leaves, then middle, then the tall centre leaf -->
+  <path d="M250 214 C200 204 160 178 124 136 C178 146 224 168 258 204Z" fill="url(#leafDark)"/>
+  <path d="M262 214 C312 204 352 178 388 136 C334 146 288 168 254 204Z" fill="url(#leafDark)"/>
+  <path d="M252 210 C214 172 188 128 166 72 C212 104 242 148 260 200Z" fill="url(#leafMid)"/>
+  <path d="M260 210 C298 172 324 128 346 72 C300 104 270 148 252 200Z" fill="url(#leafMid)"/>
+  <path d="M256 208 C238 150 240 92 256 30 C272 92 274 150 256 208Z" fill="url(#leafLight)"/>
+  <path d="M256 196 C252 150 252 100 256 52" stroke="#f2e3c6" stroke-opacity="0.45" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+  <!-- Fruit -->
+  <ellipse cx="256" cy="334" rx="116" ry="138" fill="url(#body)"/>
+  <g clip-path="url(#fruit)">
+    <rect x="120" y="180" width="272" height="300" fill="url(#lattice)"/>
+    <!-- Shade on the right, light on the left -->
+    <rect x="120" y="180" width="272" height="300" fill="url(#shade)"/>
+    <ellipse cx="196" cy="276" rx="34" ry="62" fill="#fffaf0" opacity="0.6" filter="url(#soft)" transform="rotate(-18 196 276)"/>
+  </g>
+  <ellipse cx="256" cy="334" rx="116" ry="138" fill="none" stroke="#2e0006" stroke-opacity="0.25" stroke-width="4"/>
+
+  <!-- Sparkle -->
+  <path d="M398 108 L404 128 L424 134 L404 140 L398 160 L392 140 L372 134 L392 128Z" fill="#f2e3c6"/>
+  <circle cx="114" cy="402" r="7" fill="#f2e3c6" opacity="0.5"/>
+</svg>

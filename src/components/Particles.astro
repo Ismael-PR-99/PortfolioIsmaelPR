@@ -17,11 +17,11 @@
   if (canvas && !touch && !reduced.matches) {
     const ctx = canvas.getContext('2d', { alpha: true })!;
 
-    // Brand blue, lightened on the dark theme so the network stays visible
-    const ACCENT_LIGHT = '31, 79, 209';
-    const ACCENT_DARK = '123, 160, 255';
-    // A minority of nodes pick up the warm brand orange
-    const WARM = '242, 107, 58';
+    // Brand teal, cream on the dark theme so the network stays visible
+    const ACCENT_LIGHT = '0, 70, 67';
+    const ACCENT_DARK = '242, 227, 198';
+    // A minority of nodes pick up the burgundy
+    const WARM = '138, 22, 36';
     let ACCENT = document.documentElement.dataset.theme === 'dark' ? ACCENT_DARK : ACCENT_LIGHT;
     window.addEventListener('themechange', (e) => {
       ACCENT = (e as CustomEvent<string>).detail === 'dark' ? ACCENT_DARK : ACCENT_LIGHT;
