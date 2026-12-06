@@ -1,0 +1,186 @@
+---
+// Calm smoke backdrop: soft, slowly rising wisps in the theme colours.
+// Raw WebGL on one fullscreen triangle. No pointer or scroll reactions,
+// no bright folds: it should be felt more than watched. Phones get a single
+// still frame (an animated fixed layer costs scroll smoothness on iOS);
+// reduced motion gets the still frame too; no WebGL means no smoke.
+---
+
+<canvas id="smoke" aria-hidden="true"></canvas>
+
+<script>
+  const canvas = document.getElementById('smoke') as HTMLCanvasElement | null;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const touch = window.matchMedia('(hover: none)');
+
+  const VERT = `
+    attribute vec2 p;
+    void main() { gl_Position = vec4(p, 0.0, 1.0); }
+  `;
+
+  const FRAG = `
+    precision mediump float;
+    uniform vec2  u_res;
+    uniform float u_time;
+    uniform float u_dark;
+
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                 mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+    }
+
+    float fbm(vec2 p) {
+      float v = 0.0, a = 0.5;
+      for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+      return v;
+    }
+
+    void main() {
+      vec2 uv = gl_FragCoord.xy / u_res.xy;
+      vec2 p  = uv * vec2(u_res.x / u_res.y, 1.0) * 1.6;
+      float t = u_time * 0.035;
+
+      // Smoke rises: the whole field drifts up, and a slow warp curls it
+      vec2 rise = vec2(0.0, -t * 1.6);
+      vec2 q = vec2(fbm(p + rise), fbm(p + rise + vec2(5.2, 1.3)));
+      vec2 r = vec2(fbm(p + 2.2 * q + vec2(1.7, 9.2) + vec2(0.15 * t, 0.0)),
+                    fbm(p + 2.2 * q + vec2(8.3, 2.8) - vec2(0.12 * t, 0.0)));
+      float f = fbm(p + 1.8 * r + rise);
+
+      // Light: matcha into milk. Dark: caramel into foam.
+      vec3 a1 = mix(vec3(0.306, 0.435, 0.192), vec3(0.878, 0.663, 0.427), u_dark);
+      vec3 a2 = mix(vec3(0.70, 0.78, 0.58),    vec3(0.953, 0.906, 0.843), u_dark);
+      vec3 col = mix(a1, a2, smoothstep(0.35, 0.8, r.y));
+
+      // Soft wisps only: wide smoothstep, no hard edges
+      float wisp = smoothstep(0.42, 0.85, f);
+
+      // Thicker toward the bottom and the sides, lighter where the text sits
+      float base  = mix(1.0, 0.55, uv.y);
+      float sides = mix(0.65, 1.0, smoothstep(0.15, 0.55, abs(uv.x - 0.5)));
+      float strength = mix(0.36, 0.32, u_dark);
+      float alpha = clamp(wisp * base * sides * strength, 0.0, 1.0);
+      gl_FragColor = vec4(col * alpha, alpha);
+    }
+  `;
+
+  function compile(gl: WebGLRenderingContext, type: number, src: string) {
+    const sh = gl.createShader(type)!;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.warn('[smoke] shader failed:', gl.getShaderInfoLog(sh));
+      return null;
+    }
+    return sh;
+  }
+
+  function init() {
+    if (!canvas) return;
+    const gl = (canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }) ||
+      canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
+    if (!gl) return;
+
+    const vs = compile(gl, gl.VERTEX_SHADER, VERT);
+    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return;
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'u_res');
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    const uDark = gl.getUniformLocation(prog, 'u_dark');
+    const setTheme = () => gl.uniform1f(uDark, document.documentElement.dataset.theme === 'dark' ? 1 : 0);
+    setTheme();
+
+    // Smoke is soft: a third of the resolution is plenty and keeps it cheap
+    const SCALE = 0.35;
+    const resize = () => {
+      const w = Math.max(1, Math.round(canvas.clientWidth * SCALE));
+      const h = Math.max(1, Math.round(canvas.clientHeight * SCALE));
+      if (canvas.width === w && canvas.height === h) return false;
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(uRes, w, h);
+      return true;
+    };
+
+    const still = () => reduced.matches || touch.matches;
+    const drawAt = (seconds: number) => {
+      gl.uniform1f(uTime, seconds);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    let raf = 0;
+    let start = performance.now() - 40000; // start mid-flow, not from a blank field
+    let frozenAt = 0;
+    const frame = (now: number) => {
+      drawAt((now - start) / 1000);
+      raf = requestAnimationFrame(frame);
+    };
+    const play = () => {
+      if (raf || still()) return;
+      if (frozenAt) start += performance.now() - frozenAt;
+      raf = requestAnimationFrame(frame);
+    };
+    const pause = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      frozenAt = performance.now();
+    };
+
+    resize();
+    window.addEventListener('resize', () => {
+      if (resize() && !raf) drawAt(40);
+    }, { passive: true });
+    document.addEventListener('visibilitychange', () => (document.hidden ? pause() : play()));
+    reduced.addEventListener('change', () => (still() ? (pause(), drawAt(40)) : play()));
+    window.addEventListener('themechange', () => {
+      setTheme();
+      if (!raf) drawAt(40);
+    });
+
+    if (still()) drawAt(40);
+    else play();
+    canvas.classList.add('on');
+  }
+
+  if ('requestIdleCallback' in window) requestIdleCallback(() => init(), { timeout: 1200 });
+  else setTimeout(init, 300);
+</script>
+
+<style>
+  #smoke {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    /* lvh: the iOS toolbar collapsing must not resize this layer */
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.6s ease-out;
+  }
+
+  #smoke.on {
+    opacity: 1;
+  }
+</style>
