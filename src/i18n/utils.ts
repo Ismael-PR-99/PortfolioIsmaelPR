@@ -21,6 +21,13 @@ export function getHomePath(lang: Lang): string {
   return lang === 'es' ? `${BASE_URL}/` : `${BASE_URL}/en/`;
 }
 
-export function getAlternatePath(lang: Lang): string {
-  return getHomePath(getAlternateLang(lang));
+export function getNowPath(lang: Lang): string {
+  return lang === 'es' ? `${BASE_URL}/ahora/` : `${BASE_URL}/en/now/`;
+}
+
+/** Same page in the other language (the "now" page has its own pair). */
+export function getAlternatePath(lang: Lang, pathname = ''): string {
+  const other = getAlternateLang(lang);
+  if (/\/(ahora|now)\/?$/.test(pathname)) return getNowPath(other);
+  return getHomePath(other);
 }

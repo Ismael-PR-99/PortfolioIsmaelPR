@@ -1,0 +1,190 @@
+---
+// Home preview of the "now" page: big, early on the page, the whole card
+// is the link.
+import { type Lang } from '@i18n/ui';
+import { getNowPath } from '@i18n/utils';
+import MacMinis from '@components/MacMinis.astro';
+
+interface Props { lang?: Lang; }
+const { lang = 'es' } = Astro.props;
+const es = lang === 'es';
+const href = getNowPath(lang);
+
+const stats = es
+  ? [
+      { value: '0 → 98 %', label: 'aciertos del asistente' },
+      { value: '83 → 98 %', label: 'búsqueda RAG (top 5)' },
+      { value: '86 %', label: 'falsos positivos descartados' },
+    ]
+  : [
+      { value: '0 → 98 %', label: 'assistant accuracy' },
+      { value: '83 → 98 %', label: 'RAG retrieval (top 5)' },
+      { value: '86 %', label: 'false positives dropped' },
+    ];
+---
+
+<section class="now-teaser" aria-labelledby="now-teaser-title">
+  <div class="container">
+    <a class="teaser" href={href} data-reveal>
+      <div class="teaser-copy">
+        <p class="teaser-kicker"><span class="teaser-dot" aria-hidden="true"></span>{es ? 'Ahora mismo' : 'Right now'}</p>
+        <h2 class="teaser-title" id="now-teaser-title">
+          {es ? 'Entreno IA en local en dos Mac mini M4' : 'Training AI locally on two Mac mini M4s'}
+        </h2>
+        <p class="teaser-text">
+          {es
+            ? 'Modelos de lenguaje propios, asistentes que citan sus fuentes y auditorías de seguridad con IA. Sin mandar datos fuera.'
+            : 'Our own language models, assistants that cite their sources and AI-assisted security audits. No data leaves the building.'}
+        </p>
+        <ul class="teaser-stats" role="list">
+          {stats.map((s) => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
+        </ul>
+        <span class="teaser-cta">{es ? 'Ver qué estoy haciendo' : 'See what I’m up to'} <span aria-hidden="true">→</span></span>
+      </div>
+      <div class="teaser-visual">
+        <MacMinis lang={lang} />
+      </div>
+    </a>
+  </div>
+</section>
+
+<style>
+  .now-teaser {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+  }
+
+  .teaser {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 60%),
+      var(--color-bg-elevated);
+    box-shadow: var(--shadow-card);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 300ms var(--ease-out-soft), border-color 200ms ease, box-shadow 300ms ease;
+  }
+
+  @media (hover: hover) {
+    .teaser:hover {
+      transform: translateY(-4px);
+      border-color: var(--color-accent);
+      box-shadow: var(--shadow-card), var(--shadow-accent);
+    }
+    .teaser:hover .teaser-cta span { translate: 4px 0; }
+  }
+
+  .teaser:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  .teaser-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .teaser-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 0 currentColor;
+    animation: live 2s ease-out infinite;
+  }
+
+  @keyframes live {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
+    100% { box-shadow: 0 0 0 10px transparent; }
+  }
+
+  .teaser-title {
+    margin: 0.75rem 0 0.9rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.9rem, 4.2vw, 3.2rem);
+    line-height: 1.05;
+    color: var(--color-text);
+  }
+
+  .teaser-text {
+    max-width: 34rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  .teaser-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    margin: 1.5rem 0;
+    list-style: none;
+  }
+
+  .teaser-stats li {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .teaser-stats strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    color: var(--color-accent);
+  }
+
+  .teaser-stats span {
+    font-size: 0.78rem;
+    color: var(--color-text-faint);
+  }
+
+  .teaser-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.3rem;
+    border-radius: 99px;
+    background: var(--color-cta);
+    color: var(--color-on-cta);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .teaser-cta span {
+    transition: translate 250ms var(--ease-out-soft);
+  }
+
+  .teaser-visual {
+    padding-top: 2.5rem; /* room for the cat on top of the minis */
+  }
+
+  @media (max-width: 900px) {
+    .teaser { grid-template-columns: 1fr; }
+  }
+
+  /* Phones: the three figures side by side, smaller */
+  @media (max-width: 560px) {
+    .teaser-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .teaser-stats strong { font-size: 1.05rem; }
+    .teaser-stats span { font-size: 0.7rem; line-height: 1.3; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .teaser-dot { animation: none; }
+  }
+</style>
