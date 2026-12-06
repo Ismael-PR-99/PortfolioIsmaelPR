@@ -3,7 +3,7 @@
 // links. Portfolio sections stay here; services, quote and contact are
 // handled on the studio site, so those links go straight to it.
 import { type Lang } from '@i18n/ui';
-import { getAlternateLang, getAlternatePath, getHomePath } from '@i18n/utils';
+import { getAlternateLang, getAlternatePath, getHomePath, getNowPath } from '@i18n/utils';
 import { BASE_URL, STUDIO_URL } from '@config/site';
 import ThemeToggle from '@components/ThemeToggle.astro';
 
@@ -14,14 +14,19 @@ interface Props {
 const { lang = 'es' } = Astro.props;
 const es = lang === 'es';
 const alternateLang = getAlternateLang(lang);
-const alternatePath = getAlternatePath(lang);
+const alternatePath = getAlternatePath(lang, Astro.url.pathname);
 const home = getHomePath(lang);
+const now = getNowPath(lang);
+// On the home page section links stay plain anchors; elsewhere they go home first
+const onHome = Astro.url.pathname === home || Astro.url.pathname === home.replace(/\/$/, '');
+const anchor = (id: string) => (onHome ? id : `${home}${id}`);
 
 // `short` is the label for the mobile strip, where all five must fit at once
 const navLinks = [
-  { href: '#stack', label: 'Stack', short: 'Stack', external: false },
-  { href: '#timeline', label: es ? 'Trayectoria' : 'Journey', short: es ? 'Trayectoria' : 'Journey', external: false },
-  { href: '#projects', label: es ? 'Proyectos' : 'Projects', short: es ? 'Proyectos' : 'Projects', external: false },
+  { href: now, label: es ? 'Ahora' : 'Now', short: es ? 'Ahora' : 'Now', external: false },
+  { href: anchor('#stack'), label: 'Stack', short: 'Stack', external: false },
+  { href: anchor('#timeline'), label: es ? 'Trayectoria' : 'Journey', short: es ? 'Trayectoria' : 'Journey', external: false },
+  { href: anchor('#projects'), label: es ? 'Proyectos' : 'Projects', short: es ? 'Proyectos' : 'Projects', external: false },
   { href: `${STUDIO_URL}/#servicios`, label: es ? 'Servicios' : 'Services', short: es ? 'Servicios' : 'Services', external: true },
   { href: `${STUDIO_URL}/#calculadora`, label: es ? 'Presupuesto' : 'Quote', short: es ? 'Presupuesto' : 'Quote', external: true },
 ];

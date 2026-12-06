@@ -34,9 +34,9 @@ export const timeline: TimelineItem[] = [
     location: 'Sevilla, España',
     locationEn: 'Seville, Spain',
     description:
-      'Trabajo en IA y ciberseguridad en Kentia Engineering. También contribuyo a KENTIA Calibration Manager, aplicación web y de escritorio para gestionar el ciclo de vida de calibraciones de ECUs, y a tareas de seguridad de aplicaciones.',
+      'Entreno modelos de lenguaje propios (LoRA y DPO sobre Qwen3) con MLX en Mac mini M4 y los sirvo en local con Ollama. Asistentes con herramientas y RAG híbrido, y una herramienta de evaluación de seguridad web/API con triaje por IA. También contribuyo a KENTIA Calibration Manager.',
     descriptionEn:
-      'I work in AI and cybersecurity at Kentia Engineering. I also contribute to KENTIA Calibration Manager, a web and desktop application for managing the lifecycle of ECU calibrations, and to application security work.',
+      'I train our own language models (LoRA and DPO on Qwen3) with MLX on Mac mini M4 machines and serve them locally with Ollama. Tool-using assistants and hybrid RAG, plus a web/API security assessment tool with AI triage. I also contribute to KENTIA Calibration Manager.',
     tags: ['React', 'Tauri', 'FastAPI', 'PostgreSQL', 'Docker', 'Ciberseguridad'],
     tagsEn: ['React', 'Tauri', 'FastAPI', 'PostgreSQL', 'Docker', 'Cybersecurity'],
     current: true,

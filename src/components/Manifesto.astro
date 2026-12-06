@@ -1,5 +1,6 @@
 ---
 import { type Lang } from '@i18n/ui';
+import Cat from '@components/Cat.astro';
 
 interface Props { lang?: Lang; }
 const { lang = 'es' } = Astro.props;
@@ -21,6 +22,8 @@ const kicker = es ? 'Cómo trabajo' : 'How I work';
 ---
 
 <section class="manifesto" aria-labelledby="manifesto-title">
+  <Cat pose="play" coat="black" theme="light" at="right: clamp(1.5rem, 8vw, 6rem)" />
+  <Cat pose="sleep" coat="ginger" theme="dark" at="right: clamp(1.5rem, 8vw, 6rem)" />
   <div class="container manifesto-inner">
     <p class="m-kicker" id="manifesto-title">{kicker}</p>
     <ol class="m-list">

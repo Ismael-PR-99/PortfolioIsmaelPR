@@ -116,48 +116,49 @@
 html[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-burgundy: #ff6400;
-  --color-burgundy-lift: #ff8a3d;
-  --color-cream: #323232;
-  --color-paper: #323232;
-  --color-forest: #f4f1ea;
-  --color-teal: #ff6400;
+  /* Coffee house: espresso surfaces, milk-foam type, caramel highlights */
+  --color-burgundy: #f3e7d7;
+  --color-burgundy-lift: #fbf3e8;
+  --color-cream: #241913;
+  --color-paper: #241913;
+  --color-forest: #f3e7d7;
+  --color-teal: #d9a066;
 
-  --color-bg: #323232;
-  --color-bg-elevated: #3c3c3c;
-  --color-bg-card: #383838;
-  --color-bg-sunken: #2b2b2b;
+  --color-bg: #1c1410;
+  --color-bg-elevated: #271c16;
+  --color-bg-card: #231913;
+  --color-bg-sunken: #15100c;
 
-  --color-accent: #ff6400;
-  --color-accent-dim: #ff8a3d;
-  --color-accent-deep: #6a3a1c;
-  --color-accent-solid: #ff6400;
-  --color-cta: #ff6400;
-  --color-cta-hover: #ff7d26;
-  --color-on-accent: #1f1f1f;
-  --color-on-cta: #1f1f1f;
-  --color-second: #ffa463;
+  --color-accent: #e0a96d;
+  --color-accent-dim: #ecc08f;
+  --color-accent-deep: #5a3d24;
+  --color-accent-solid: #e0a96d;
+  --color-cta: #e0a96d;
+  --color-cta-hover: #ecc08f;
+  --color-on-accent: #1c1410;
+  --color-on-cta: #1c1410;
+  --color-second: #e8c9a6;
 
-  --color-text: #f4f1ea;
-  --color-text-muted: #cbc6bc;
-  --color-text-faint: #9c978e;
+  --color-text: #f3e7d7;
+  --color-text-muted: #cdb9a4;
+  --color-text-faint: #9c8573;
 
-  --color-border: #444444;
-  --color-border-strong: #575757;
+  --color-border: #35271e;
+  --color-border-strong: #4a372b;
   --color-border-accent: color-mix(in srgb, var(--color-accent) 35%, transparent);
 
-  --shadow-accent: 0 8px 24px #ff640033;
-  --shadow-card: 0 12px 32px #00000059;
+  --shadow-accent: 0 8px 24px #e0a96d26;
+  --shadow-card: 0 12px 32px #00000073;
 
-  --dot: color-mix(in srgb, var(--color-text) 13%, transparent);
-  --tint-blue: #3d3530;
+  --dot: color-mix(in srgb, var(--color-text) 11%, transparent);
+  --tint-blue: #2c2019;
   --chip-warn-bg: #4a3712;
-  --chip-warn-fg: #ffc46b;
+  --chip-warn-fg: #f0c46b;
   --chip-danger-bg: #4a2222;
   --chip-danger-fg: #ff9a8f;
-  --tag-sky: #ffa463;
-  --tag-violet: #e8ddd0;
-  --shadow-photo: 0 40px 80px -30px #000000b3;
+  --tag-sky: #e0a96d;
+  --tag-violet: #e8c9a6;
+  --shadow-photo: 0 40px 80px -30px #000000cc;
 }
 
 /* ---------------------------------------------------------------

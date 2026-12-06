@@ -21,7 +21,7 @@ export const ui = {
     'hero.greeting': 'Hola, soy',
     'hero.role': 'Desarrollador Web Full Stack',
     'hero.bio':
-      'En Kentia Engineering contribuyo al desarrollo de software para calibración de ECUs y a tareas de seguridad de aplicaciones. Trabajo con React, Tauri, FastAPI y PostgreSQL, y sigo creciendo en ciberseguridad e IA aplicada.',
+      'En Kentia Engineering trabajo en IA aplicada y ciberseguridad: entreno modelos de lenguaje que corren en local en Mac mini M4, construyo asistentes y RAG, y audito aplicaciones web. Base full stack con Python, FastAPI, React y PostgreSQL.',
     'hero.chip.location': 'Sevilla, España',
     'hero.chip.level': 'Junior',
     'hero.chip.type': 'Full Stack',
@@ -115,7 +115,7 @@ export const ui = {
     'hero.greeting': 'Hi, I\'m',
     'hero.role': 'Full Stack Web Developer',
     'hero.bio':
-      'At Kentia Engineering, I contribute to ECU calibration software and application security work. I work with React, Tauri, FastAPI and PostgreSQL, while continuing to grow in cybersecurity and applied AI.',
+      'At Kentia Engineering I work on applied AI and cybersecurity: I train language models that run locally on Mac mini M4 machines, build assistants and RAG, and audit web applications. Full stack background with Python, FastAPI, React and PostgreSQL.',
     'hero.chip.location': 'Seville, Spain',
     'hero.chip.level': 'Junior',
     'hero.chip.type': 'Full Stack',

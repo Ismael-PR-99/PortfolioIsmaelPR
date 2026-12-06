@@ -1,4 +1,6 @@
 ---
+import Cat from '@components/Cat.astro';
+import Pour from '@components/Pour.astro';
 import { CONTACT, SOCIALS } from '@config/site';
 import { type Lang } from '@i18n/ui';
 import { useTranslations } from '@i18n/utils';
@@ -52,6 +54,8 @@ const socialLinks = [
     </header>
 
     <div class="contact-grid">
+      <Cat pose="sleep" coat="grey" theme="light" at="right: 1rem" />
+      <Cat pose="sleep" coat="calico" theme="dark" at="right: 1rem" flip />
       <!-- Social links as an editorial list, one row each -->
       <ul
         class="social-list"
@@ -92,6 +96,7 @@ const socialLinks = [
 
       <!-- CV card -->
       <aside class="cv-card" data-reveal style="--delay: 120ms">
+        <Pour lang={lang} />
         <p class="cv-kicker">{t('contact.cv.divider')}</p>
         <a
           href={SOCIALS.cv}
@@ -163,6 +168,7 @@ const socialLinks = [
   }
 
   .contact-grid {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 19rem);
     gap: clamp(1.5rem, 4vw, 3rem);

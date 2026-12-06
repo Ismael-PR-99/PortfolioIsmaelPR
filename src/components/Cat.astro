@@ -1,0 +1,167 @@
+---
+// Little cats that live on the edges of blocks (the parent must be
+// position: relative). Each one belongs to one theme, so the light and dark
+// themes have different cats. Decorative only.
+interface Props {
+  pose: 'sleep' | 'play';
+  coat: 'ginger' | 'black' | 'calico' | 'grey' | 'siamese';
+  theme: 'light' | 'dark';
+  /** inline position, e.g. "right: 2rem" */
+  at?: string;
+  flip?: boolean;
+  /** no yarn ball: for the second cat of a pair that shares one */
+  noYarn?: boolean;
+  /** animation offset in seconds, so a pair doesn't move in lockstep */
+  delay?: number;
+}
+const { pose, coat, theme, at = 'right: 2rem', flip = false, noYarn = false, delay = 0 } = Astro.props;
+---
+
+<div class={`cat pose-${pose} coat-${coat} t-${theme}${flip ? ' flip' : ''}`} style={`${at}; --delay: ${delay}`} aria-hidden="true">
+  <svg viewBox="0 0 150 70" width="150" height="70">
+    {pose === 'sleep' && (
+      <>
+        <path class="tail sway" d="M100 56c14 0 16 9 2 11H70" fill="none" stroke="var(--body)" stroke-width="7" stroke-linecap="round" />
+        <g class="breath">
+          <path class="fur" d="M22 69c-2-18 10-32 40-33 30-1 46 12 44 33z" />
+          {coat === 'calico' && (<><path d="M58 38c10-2 18 2 20 9-6 4-16 4-22-1z" fill="var(--patch1)" /><path d="M84 46c8 0 15 5 16 12-7 2-14 0-17-5z" fill="var(--patch2)" /></>)}
+          <path d="M62 38q2 6 0 11M74 38q2 6 0 11M86 41q2 6 0 10" fill="none" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round" />
+          <path class="fur" d="M14 45l2-15 9 8z" /><path class="fur" d="M33 38l9-8 2 15z" />
+          <path d="M17 33l1 6 4-3zM41 33l-1 6-4-3z" fill="var(--ear)" />
+          <ellipse class="fur" cx="29" cy="51" rx="17" ry="14" />
+          {coat === 'calico' && <path d="M14 44c4-6 10-8 14-6-1 5-6 9-13 9z" fill="var(--patch2)" />}
+          <path d="M18 51q3.5 2.6 7 0M33 51q3.5 2.6 7 0" fill="none" stroke="var(--line)" stroke-width="1.7" stroke-linecap="round" />
+          <path d="M27.6 55.5h2.8l-1.4 1.6z" fill="var(--ear)" />
+          <ellipse cx="24" cy="67" rx="7" ry="3.2" fill="var(--paw)" />
+          <ellipse cx="36" cy="67.4" rx="7" ry="3" fill="var(--paw)" />
+        </g>
+        <text class="z z1" x="30" y="28">z</text>
+        <text class="z z2" x="30" y="28">z</text>
+        <text class="z z3" x="30" y="28">Z</text>
+      </>
+    )}
+
+    {pose === 'play' && (
+      <>
+        {!noYarn && <g class="yarn-bounce">
+          <circle cx="16" cy="22" r="8" fill="var(--yarn)" />
+          <path d="M9 18q7 3 14-1M9 24q7-4 14 1M13 15q4 7 1 15M19 15q-2 7 2 15" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.1" stroke-linecap="round" />
+          <path d="M22 28q8 8 4 20" fill="none" stroke="var(--yarn)" stroke-width="1.3" stroke-linecap="round" />
+        </g>}
+        <g class="tail swish">
+          <path d="M108 58c10-4 14-18 22-22 4-2 8 0 8 4" fill="none" stroke="var(--outline)" stroke-width="9.5" stroke-linecap="round" />
+          <path d="M108 58c10-4 14-18 22-22 4-2 8 0 8 4" fill="none" stroke="var(--body)" stroke-width="7" stroke-linecap="round" />
+        </g>
+        <path class="fur" d="M44 69c0-16 14-25 34-25s34 9 34 25z" />
+        {coat === 'calico' && <path d="M80 45c10 0 18 4 22 10-8 3-18 2-24-3z" fill="var(--patch1)" />}
+        <path d="M76 46q2 6 0 10M88 47q2 6 0 10M100 51q2 5 0 9" fill="none" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round" />
+        <g class="paw-swat">
+          <path d="M50 58C42 50 34 42 30 34" fill="none" stroke="var(--outline)" stroke-width="10" stroke-linecap="round" />
+          <path d="M50 58C42 50 34 42 30 34" fill="none" stroke="var(--body)" stroke-width="7.5" stroke-linecap="round" />
+          <circle cx="29.5" cy="33" r="4.4" fill="var(--paw)" />
+        </g>
+        <g class="head-tilt">
+          <path class="fur" d="M38 40l1-16 11 9z" /><path class="fur" d="M58 33l11-8 1 16z" />
+          <path d="M41 28l1 6 4-3zM67 28l-1 6-4-3z" fill="var(--ear)" />
+          <ellipse class="fur" cx="54" cy="46" rx="18" ry="15" />
+          {coat === 'calico' && <path d="M58 33c7 0 12 4 13 10-6 1-11-2-13-6z" fill="var(--patch2)" />}
+          <g class="eyes">
+            <ellipse cx="47" cy="43" rx="3.4" ry="4" fill="var(--eye)" />
+            <ellipse cx="61" cy="43" rx="3.4" ry="4" fill="var(--eye)" />
+            <ellipse cx="46" cy="42" rx="1.2" ry="2.8" fill="#111" />
+            <ellipse cx="60" cy="42" rx="1.2" ry="2.8" fill="#111" />
+          </g>
+          <path d="M52.6 49h2.8l-1.4 1.6z" fill="var(--ear)" />
+          <path d="M54 50.6q-1.5 2.2-3.5 1.2M54 50.6q1.5 2.2 3.5 1.2" fill="none" stroke="var(--line)" stroke-width="1" stroke-linecap="round" />
+        </g>
+        <ellipse cx="66" cy="67.4" rx="7" ry="3" fill="var(--paw)" />
+      </>
+    )}
+
+  </svg>
+</div>
+
+<style>
+  .cat {
+    --outline: #2b141838;
+    position: absolute;
+    bottom: calc(100% - 3px);
+    width: 150px;
+    height: 70px;
+    z-index: 3;
+    pointer-events: none;
+    display: none;
+  }
+
+  .cat.t-dark { --outline: #f3e7d766; }
+
+  :global(html:not([data-theme='dark'])) .cat.t-light,
+  :global(html[data-theme='dark']) .cat.t-dark {
+    display: block;
+  }
+
+  .cat.flip svg { transform: scaleX(-1); }
+
+  .cat svg { display: block; overflow: visible; }
+
+  /* Coats */
+  .coat-ginger { --body: #e8913a; --stripe: #b8621f; --ear: #f4b6a8; --paw: #f6d2a8; --line: #3a1d10; --eye: #c79a1e; }
+  .coat-black  { --body: #1d1919; --stripe: transparent; --ear: #8a4b5e; --paw: #2f2828; --line: #f5ebd0; --eye: #c6dc2a; }
+  .coat-calico { --body: #fbf6ea; --patch1: #e8913a; --patch2: #2b2424; --stripe: transparent; --ear: #f4b6a8; --paw: #ffffff; --line: #2b1418; --eye: #5e9a3a; }
+  .coat-siamese { --body: #efe3d0; --stripe: transparent; --ear: #5a4033; --paw: #5a4033; --line: #3b2a20; --eye: #6aa8e0; }
+  .coat-grey   { --body: #a7afa9; --stripe: #6a736d; --ear: #e8b4ac; --paw: #e7e9e4; --line: #1e2a26; --eye: #e0b12a; }
+
+  .cat { --yarn: var(--color-accent); }
+  .t-dark.coat-ginger { --yarn: #f3e7d7; }
+
+  .fur {
+    fill: var(--body);
+    stroke: var(--outline);
+    stroke-width: 1.2;
+    paint-order: stroke;
+  }
+
+  .breath, .tail, .paw-swat, .head-tilt, .yarn-bounce, .eyes {
+    transform-box: fill-box;
+  }
+
+  .breath { transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+  .sway { transform-origin: 0% 0%; animation: sway 5s ease-in-out infinite; }
+  .swish { transform-origin: 0% 100%; animation: swish 1.6s ease-in-out infinite; }
+  .paw-swat { transform-origin: 100% 100%; animation: swat 1.4s ease-in-out infinite; }
+  .yarn-bounce { animation: bounce 1.4s ease-in-out infinite; }
+  .head-tilt { transform-origin: 50% 80%; animation: tilt 2.8s ease-in-out infinite; }
+  /* after the shorthands above, which would reset it */
+  .breath, .sway, .swish, .paw-swat, .yarn-bounce, .head-tilt { animation-delay: calc(var(--delay, 0) * -1s); }
+
+  .z {
+    font-family: var(--font-poster);
+    fill: var(--yarn);
+    opacity: 0;
+    animation: snore 3.6s ease-out infinite;
+  }
+  .z1 { font-size: 9px; }
+  .z2 { font-size: 12px; animation-delay: 1.2s; }
+  .z3 { font-size: 15px; animation-delay: 2.4s; }
+
+  @keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.045); } }
+  @keyframes sway { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-3deg); } 88% { transform: rotate(2deg); } }
+  @keyframes swish { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+  @keyframes swat { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(16deg); } 55% { transform: rotate(-10deg); } }
+  @keyframes bounce { 0%, 100% { transform: translate(0, 0); } 45% { transform: translate(-3px, -9px); } 60% { transform: translate(2px, 1px); } }
+  @keyframes tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes snore {
+    0% { opacity: 0; transform: translate(0, 6px); }
+    25% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(-22px, -30px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .breath, .sway, .swish, .paw-swat, .yarn-bounce, .head-tilt, .z { animation: none !important; }
+    .z2 { opacity: 0.7; }
+  }
+
+  @media (max-width: 560px) {
+    .cat { scale: 0.72; transform-origin: 50% 100%; }
+  }
+</style>

@@ -1,0 +1,294 @@
+---
+// "What I'm doing now": the applied-AI work on the Mac minis, in more depth
+// than the timeline. Content mirrors the current CV; no client data.
+import { type Lang } from '@i18n/ui';
+import { getHomePath } from '@i18n/utils';
+import { SOCIALS } from '@config/site';
+import MacMinis from '@components/MacMinis.astro';
+
+interface Props { lang?: Lang; }
+const { lang = 'es' } = Astro.props;
+const es = lang === 'es';
+const home = getHomePath(lang);
+
+const updated = es ? 'Actualizado en diciembre de 2026' : 'Updated December 2026';
+
+const stats = es
+  ? [
+      { value: '0 → 98 %', label: 'aciertos del asistente en su banco de pruebas, desde el modelo base' },
+      { value: '83 → 98 %', label: 'documento correcto entre los 5 primeros con búsqueda híbrida' },
+      { value: '86 %', label: 'de falsos positivos de seguridad descartados por el triaje con IA' },
+      { value: 'M4', label: 'Mac mini: entreno, cuantizo y sirvo los modelos en local' },
+    ]
+  : [
+      { value: '0 → 98 %', label: 'assistant accuracy on its test bench, from the base model' },
+      { value: '83 → 98 %', label: 'right document in the top 5 with hybrid search' },
+      { value: '86 %', label: 'of security false positives dropped by AI triage' },
+      { value: 'M4', label: 'Mac minis: I train, quantize and serve the models locally' },
+    ];
+
+const blocks = es
+  ? [
+      {
+        kicker: '01 · Laboratorio de IA',
+        title: 'Entrenando modelos en los Mac mini',
+        body: [
+          'Entreno modelos de lenguaje pequeños (Qwen3 de 0,6B y 1,7B) para los asistentes internos de dos productos de Kentia. Fine-tuning LoRA y DPO con PyTorch, Transformers, PEFT y TRL en GPU, y con MLX directamente en Mac mini M4.',
+          'Todo el ciclo es mío: genero datos sintéticos cuya respuesta se comprueba por código, preparo bancos de prueba con preguntas que el modelo nunca ha visto, evalúo, cuantizo a GGUF y lo sirvo con Ollama y llama.cpp. Los datos no salen de la empresa.',
+        ],
+        tags: ['MLX', 'PyTorch', 'Transformers', 'PEFT', 'TRL', 'LoRA', 'DPO', 'GGUF', 'Ollama', 'llama.cpp'],
+      },
+      {
+        kicker: '02 · Asistentes fiables',
+        title: 'IA que cita y no se inventa cosas',
+        body: [
+          'Diseño asistentes de solo lectura con herramientas (tool calling con salida JSON validada): 17 análisis de proyecto calculados por código, citas comprobadas contra la fuente, defensas frente a prompt injection y datos separados por cliente.',
+          'Para la búsqueda uso RAG híbrido (BM25 + embeddings con fusión RRF), medido con documentos trampa: así sé si una mejora es real antes de darla por buena.',
+        ],
+        tags: ['Tool calling', 'RAG híbrido', 'BM25', 'Embeddings', 'Evaluación'],
+      },
+      {
+        kicker: '03 · Ciberseguridad',
+        title: 'Auditorías con ayuda de la IA',
+        body: [
+          'He construido una herramienta de evaluación de seguridad web/API: escáner automático, SAST con Semgrep y reglas propias, pruebas multiusuario de control de acceso, verificación manual en el navegador, clasificación CWE/CVSS e informe automático.',
+          'En auditorías reales ha encontrado control de acceso roto (BOLA/BFLA), XSS almacenado y escalada de privilegios. Además tengo un agente de seguridad 100 % local con 18 herramientas para revisar código y priorizar vulnerabilidades.',
+        ],
+        tags: ['OWASP', 'Semgrep', 'CWE', 'CVSS', 'STRIDE', 'Seguridad en LLM'],
+      },
+    ]
+  : [
+      {
+        kicker: '01 · AI lab',
+        title: 'Training models on the Mac minis',
+        body: [
+          'I train small language models (Qwen3 0.6B and 1.7B) for the in-house assistants of two Kentia products. LoRA and DPO fine-tuning with PyTorch, Transformers, PEFT and TRL on GPU, and with MLX straight on Mac mini M4 machines.',
+          'I own the whole loop: synthetic data whose answers are checked by code, test benches with questions the model has never seen, evaluation, GGUF quantization and serving with Ollama and llama.cpp. The data never leaves the company.',
+        ],
+        tags: ['MLX', 'PyTorch', 'Transformers', 'PEFT', 'TRL', 'LoRA', 'DPO', 'GGUF', 'Ollama', 'llama.cpp'],
+      },
+      {
+        kicker: '02 · Reliable assistants',
+        title: 'AI that cites and doesn’t make things up',
+        body: [
+          'I design read-only, tool-using assistants (tool calling with validated JSON output): 17 project analyses computed by code, citations checked against the source, prompt-injection defences and per-customer data separation.',
+          'Retrieval is hybrid RAG (BM25 + embeddings with RRF fusion), measured against decoy documents, so I know an improvement is real before I trust it.',
+        ],
+        tags: ['Tool calling', 'Hybrid RAG', 'BM25', 'Embeddings', 'Evaluation'],
+      },
+      {
+        kicker: '03 · Cybersecurity',
+        title: 'Security audits with AI help',
+        body: [
+          'I built a web/API security assessment tool: automated scanner, SAST with Semgrep and custom rules, multi-user access-control tests, manual verification in the browser, CWE/CVSS classification and an automatic report.',
+          'In real audits it found broken access control (BOLA/BFLA), stored XSS and privilege escalation. I also run a 100 % local security agent with 18 tools to review code and triage vulnerabilities.',
+        ],
+        tags: ['OWASP', 'Semgrep', 'CWE', 'CVSS', 'STRIDE', 'LLM security'],
+      },
+    ];
+
+const next = es
+  ? 'Siguiente paso: modelos algo más grandes (≈4B) sin perder la ejecución en local, y más pruebas de seguridad automáticas dentro de la integración continua.'
+  : 'Next: somewhat larger models (≈4B) while keeping everything local, and more automated security checks inside CI.';
+---
+
+<section class="now-hero">
+  <div class="container now-hero-inner">
+    <div>
+      <a class="now-back" href={home}>← {es ? 'Volver al portfolio' : 'Back to portfolio'}</a>
+      <p class="section-eyebrow"><span class="section-label">{updated}</span></p>
+      <h1 class="now-title">{es ? 'Ahora mismo' : 'Right now'}</h1>
+      <p class="now-lead">
+        {es
+          ? 'Trabajo en IA aplicada y ciberseguridad en Kentia Engineering. Casi todo pasa en dos Mac mini M4: ahí entreno modelos de lenguaje, los pongo a prueba y los sirvo en local, sin mandar datos a nadie.'
+          : 'I work on applied AI and cybersecurity at Kentia Engineering. Most of it happens on two Mac mini M4 machines: that is where I train language models, test them and serve them locally, without sending data anywhere.'}
+      </p>
+    </div>
+
+    <MacMinis lang={lang} />
+  </div>
+</section>
+
+<section class="now-stats">
+  <div class="container">
+    <ul class="stats" role="list">
+      {stats.map((s) => (
+        <li><strong>{s.value}</strong><span>{s.label}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section class="now-blocks">
+  <div class="container">
+    {blocks.map((b) => (
+      <article class="block" data-reveal>
+        <p class="block-kicker">{b.kicker}</p>
+        <h2 class="block-title">{b.title}</h2>
+        <div class="block-body">
+          {b.body.map((p) => <p>{p}</p>)}
+          <ul class="block-tags" role="list">{b.tags.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </article>
+    ))}
+
+    <p class="now-next">{next}</p>
+
+    <div class="now-ctas">
+      <a class="btn btn-primary" href={SOCIALS.cv} target="_blank" rel="noopener noreferrer">
+        {es ? 'Descargar CV actualizado' : 'Download updated CV'}
+      </a>
+      <a class="btn btn-ghost" href={`${home}#contact`}>{es ? 'Hablemos' : 'Get in touch'}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .now-hero {
+    padding-top: calc(var(--section-padding) + 2rem);
+  }
+
+  .now-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .now-back {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .now-back:hover { color: var(--color-accent); }
+
+  .now-title {
+    font-family: var(--font-poster);
+    font-weight: 400;
+    font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    color: var(--color-text);
+    margin: 0.5rem 0 1.25rem;
+  }
+
+  .now-lead {
+    max-width: 36rem;
+    font-size: clamp(1.02rem, 1.6vw, 1.2rem);
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  /* Stats */
+  .now-stats { padding-block: 0 2rem; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    list-style: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-border);
+  }
+
+  .stats li {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.4rem 1.25rem;
+    background: var(--color-bg);
+  }
+
+  .stats strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    color: var(--color-accent);
+  }
+
+  .stats span {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  /* Blocks */
+  .now-blocks { padding-top: 2rem; }
+
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    grid-template-areas: 'kicker kicker' 'title body';
+    column-gap: clamp(1.5rem, 5vw, 4rem);
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .block-kicker {
+    grid-area: kicker;
+    margin-bottom: 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .block-title {
+    grid-area: title;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    line-height: 1.1;
+    color: var(--color-text);
+  }
+
+  .block-body {
+    grid-area: body;
+    display: grid;
+    gap: 1rem;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  .block-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+  }
+
+  .block-tags li {
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 99px;
+    font-size: 0.75rem;
+    color: var(--color-text);
+  }
+
+  .now-next {
+    margin-top: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-bg-card);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    color: var(--color-text);
+  }
+
+  .now-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 900px) {
+    .now-hero-inner { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .block { grid-template-columns: 1fr; grid-template-areas: 'kicker' 'title' 'body'; row-gap: 1rem; }
+  }
+</style>

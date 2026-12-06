@@ -1,4 +1,5 @@
 ---
+import Cat from '@components/Cat.astro';
 import { CONTACT, STUDIO_URL } from '@config/site';
 import { type Lang } from '@i18n/ui';
 
@@ -89,6 +90,9 @@ const points = es
     </ul>
 
     <div class="studio-foot" data-reveal>
+      <Cat pose="play" coat="ginger" theme="light" at="right: calc(2rem + 104px)" flip noYarn delay={0.7} />
+      <Cat pose="play" coat="calico" theme="light" at="right: 2rem" />
+      <Cat pose="play" coat="siamese" theme="dark" at="left: 2rem" flip />
       <ul class="studio-points" role="list">
         {points.map((p) => <li>{p}</li>)}
       </ul>
@@ -197,6 +201,7 @@ const points = es
   }
 
   .studio-foot {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;

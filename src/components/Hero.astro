@@ -1,4 +1,6 @@
 ---
+import Cat from '@components/Cat.astro';
+import { getNowPath } from '@i18n/utils';
 import { BASE_URL, PROFILE, SOCIALS } from '@config/site';
 import { type Lang } from '@i18n/ui';
 import { useTranslations } from '@i18n/utils';
@@ -113,6 +115,9 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
     <!-- Right: portrait -->
     <div class="hero-visual" style="--i: 3">
       <figure class="portrait">
+        <Cat pose="sleep" coat="calico" theme="light" at="left: 0.5rem" />
+        <Cat pose="play" coat="grey" theme="dark" at="left: calc(0.25rem + 104px)" />
+        <Cat pose="play" coat="calico" theme="dark" at="left: 0.25rem" flip noYarn delay={0.7} />
         <span class="portrait-frame" aria-hidden="true"></span>
 
         <picture>
@@ -136,6 +141,7 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
             {t('hero.now.label')}
           </span>
           <span class="now-role">{t('hero.now.role')}</span>
+          <a class="now-more" href={getNowPath(lang)}>{lang === 'es' ? 'Qué estoy haciendo' : 'What I’m up to'} <span aria-hidden="true">→</span></a>
         </figcaption>
       </figure>
 
@@ -571,6 +577,22 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
     font-weight: 600;
     color: var(--color-text);
     line-height: 1.35;
+  }
+
+  .now-more {
+    display: inline-flex;
+    gap: 0.3rem;
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    text-decoration: none;
+    pointer-events: auto;
+  }
+
+  .now-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* Tech marks under the portrait — quiet, typographic */
