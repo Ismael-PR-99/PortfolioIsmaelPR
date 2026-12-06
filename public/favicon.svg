@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Simplified piña for 16–32 px: bold shapes, no hairlines -->
-  <rect width="64" height="64" rx="15" fill="#7f011f"/>
+  <rect width="64" height="64" rx="15" fill="#3b2a20"/>
   <path d="M31 27 C24 25 18 21 13 15 C21 16 27 19 32 25Z" fill="#2f6f62"/>
   <path d="M33 27 C40 25 46 21 51 15 C43 16 37 19 32 25Z" fill="#2f6f62"/>
   <path d="M32 27 C29 19 29 11 32 4 C35 11 35 19 32 27Z" fill="#8fc4b6"/>
-  <ellipse cx="32" cy="42" rx="15" ry="18" fill="#f5ebd0"/>
-  <g stroke="#7f011f" stroke-width="2.6" stroke-linecap="round" opacity="0.55" fill="none">
+  <ellipse cx="32" cy="42" rx="15" ry="18" fill="#f4f1e6"/>
+  <g stroke="#3b2a20" stroke-width="2.6" stroke-linecap="round" opacity="0.55" fill="none">
     <path d="M21 34 L37 54"/>
     <path d="M27 27 L45 49"/>
     <path d="M43 34 L27 54"/>

@@ -74,6 +74,8 @@ const navLinks = [
     </div>
   </nav>
 
+  <span class="nav-progress" aria-hidden="true"></span>
+
   <nav class="nav-sections" aria-label={es ? 'Secciones' : 'Sections'}>
     <ul role="list">
       {navLinks.map((link) => (
@@ -105,6 +107,27 @@ const navLinks = [
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // Reading progress along the bottom edge of the header. Measured on each
+  // frame that follows a scroll, so it tracks the real position on iOS too
+  // (where the toolbar resizes the viewport while scrolling).
+  const bar = document.querySelector<HTMLElement>('.nav-progress');
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    bar?.style.setProperty('transform', `scaleX(${p.toFixed(4)})`);
+  };
+  const queue = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(paint);
+    }
+  };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
+  paint();
 
   // Scroll-spy (wide screens only show these links anyway)
   const sections = document.querySelectorAll<HTMLElement>('section[id]');
@@ -182,6 +205,20 @@ const navLinks = [
     .nav-header::before {
       display: block;
     }
+  }
+
+  .nav-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    z-index: 2;
+    background: linear-gradient(90deg, var(--color-burgundy), var(--color-burgundy-lift));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    will-change: transform;
   }
 
   .nav-inner {
