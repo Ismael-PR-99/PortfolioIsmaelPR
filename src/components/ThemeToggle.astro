@@ -7,20 +7,23 @@ const label = lang === 'es' ? 'Cambiar entre modo claro y oscuro' : 'Switch betw
 ---
 
 <button type="button" class="theme-toggle" aria-label={label} title={label} aria-pressed="false">
-  <!-- Light theme: a glass of wine. Dark theme: a coffee. The drink level
+  <!-- Light theme: a cup of tea. Dark theme: a coffee. The drink level
        follows the scroll and pours in again when the theme changes. -->
-  <svg class="icon-wine" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+  <svg class="icon-tea" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
     <defs>
-      <clipPath id="wine-bowl"><path d="M6.6 3.6h10.8c.2 5.4-2 8.6-5.4 8.6s-5.6-3.2-5.4-8.6z" /></clipPath>
+      <clipPath id="tea-cup"><path d="M4.8 9.6h12.4l-1.1 6.2a3.6 3.6 0 0 1-3.5 3H9.4a3.6 3.6 0 0 1-3.5-3z" /></clipPath>
     </defs>
-    <g clip-path="url(#wine-bowl)">
+    <g clip-path="url(#tea-cup)">
       <g class="drink">
-        <path class="wave" d="M0 0q1.5-1 3 0t3 0 3 0 3 0 3 0 3 0 3 0 3 0 3 0 3 0 3 0 3 0V14H0z" fill="#7f011f" />
+        <path class="wave" d="M0 0q1.5-.7 3 0t3 0 3 0 3 0 3 0 3 0 3 0 3 0 3 0 3 0 3 0 3 0V14H0z" fill="#c07a2c" />
       </g>
     </g>
-    <path d="M6 3h12c.3 6.2-2.3 9.8-6 9.8S5.7 9.2 6 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-    <path d="M12 12.8v7M8.5 20.8h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-    <path class="shine" d="M8.2 5.2c0 2 .5 3.6 1.4 4.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-linecap="round" />
+    <path d="M4 9h14l-1.2 6.9a4.2 4.2 0 0 1-4.1 3.5H9.3a4.2 4.2 0 0 1-4.1-3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+    <path d="M17.6 10.8h1a2.2 2.2 0 0 1 0 4.4h-1.6" fill="none" stroke="currentColor" stroke-width="1.6" />
+    <path d="M4 21.2h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    <!-- tea bag: string over the rim and the tag outside the cup -->
+    <path class="tea-string" d="M13.5 12.5V9c0-2.5 1.8-4.4 4-4.4" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+    <rect class="tea-tag" x="17.2" y="2.6" width="3.6" height="4.2" rx=".6" fill="#7f011f" />
   </svg>
   <svg class="icon-coffee" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
     <defs>
@@ -162,9 +165,9 @@ const label = lang === 'es' ? 'Cambiar entre modo claro y oscuro' : 'Switch betw
       opacity 250ms ease;
   }
 
-  /* Liquid: the group moves down as the level drops (bowl 3.6→12.2, cup 9.6→18.4) */
-  .icon-wine .drink {
-    transform: translateY(calc(12.4px - var(--fill) * 8.8px));
+  /* Liquid: the group moves down as the level drops (cups 9.6→18.4) */
+  .icon-tea .drink {
+    transform: translateY(calc(18.6px - var(--fill) * 9px));
     transition: transform 500ms var(--ease-out-soft);
   }
 
@@ -206,6 +209,7 @@ const label = lang === 'es' ? 'Cambiar entre modo claro y oscuro' : 'Switch betw
 
   @media (prefers-reduced-motion: reduce) {
     .wave,
+    .tea-tag,
     .steam,
     .pour .drink {
       animation: none;
@@ -215,13 +219,24 @@ const label = lang === 'es' ? 'Cambiar entre modo claro y oscuro' : 'Switch betw
     }
   }
 
-  /* Wine in light mode, coffee in dark mode */
+  /* Tea in light mode, coffee in dark mode */
+  .tea-tag {
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+    animation: tag-swing 3s ease-in-out infinite;
+  }
+
+  @keyframes tag-swing {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+
   .icon-coffee {
     opacity: 0;
     transform: rotate(-30deg) scale(0.5);
   }
 
-  :global(html[data-theme='dark']) .icon-wine {
+  :global(html[data-theme='dark']) .icon-tea {
     opacity: 0;
     transform: rotate(30deg) scale(0.5);
   }
