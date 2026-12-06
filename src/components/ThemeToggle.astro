@@ -30,7 +30,7 @@ const label = lang === 'es' ? 'Cambiar entre modo claro y oscuro' : 'Switch betw
     button?.setAttribute('aria-pressed', String(theme === 'dark'));
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#0e1a17' : '#f0ede5');
+      ?.setAttribute('content', theme === 'dark' ? '#323232' : '#f5ebd0');
     window.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
   }
 
