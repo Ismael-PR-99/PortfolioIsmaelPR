@@ -117,9 +117,6 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
     <div class="hero-visual" style="--i: 3">
       <figure class="portrait">
         <Cat pose="sleep" coat="calico" theme="light" at="left: 0.5rem" />
-        <CatBed theme="dark" at="left: calc(0.25rem - var(--cat-w) * 0.2)" />
-        <Cat pose="sleep" coat="grey" theme="dark" at="left: calc(0.25rem + var(--cat-w) * 0.7)" bed />
-        <Cat pose="sleep" coat="calico" theme="dark" at="left: 0.25rem" flip bed />
         <span class="portrait-frame" aria-hidden="true"></span>
 
         <picture>
@@ -150,6 +147,13 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
       <ul class="frame-tech" aria-hidden="true">
         {frameTech.map((tech) => <li>{tech}</li>)}
       </ul>
+
+      <!-- Floor for the dark-theme bed, under the photo: on top of it the bed looked like a nest on his head -->
+      <div class="cat-spot" aria-hidden="true">
+        <CatBed theme="dark" at="left: calc(50% - var(--cat-w) * 1.05)" />
+        <Cat pose="sleep" coat="grey" theme="dark" at="left: calc(50% - var(--cat-w) * 0.15)" bed />
+        <Cat pose="sleep" coat="calico" theme="dark" at="left: calc(50% - var(--cat-w) * 0.85)" flip bed />
+      </div>
     </div>
   </div>
 
@@ -513,6 +517,19 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
     width: min(100%, 340px);
     aspect-ratio: 4 / 5;
     isolation: isolate;
+  }
+
+  /* Zero-height floor the cats rest on, a cat's height below the tech row */
+  .cat-spot {
+    position: relative;
+    width: min(100%, 340px);
+    height: 0;
+    margin-top: -1.4rem;
+  }
+
+  /* Only the dark theme's bed lives here; the light cat sleeps on the photo */
+  :global(html[data-theme='dark']) .cat-spot {
+    margin-top: calc(var(--cat-w, 120px) * 0.7 - 0.6rem);
   }
 
   /* Offset accent frame — the graphic idea, no spinning rings */
