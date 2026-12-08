@@ -3,8 +3,14 @@
     "id": "kentia-calibration-manager",
     "number": "01",
     "kind": "professional",
-    "category": { "es": "Software automotriz", "en": "Automotive software" },
-    "title": { "es": "KENTIA Calibration Manager", "en": "KENTIA Calibration Manager" },
+    "category": {
+      "es": "Software automotriz",
+      "en": "Automotive software"
+    },
+    "title": {
+      "es": "KENTIA Calibration Manager",
+      "en": "KENTIA Calibration Manager"
+    },
     "description": {
       "es": "Aplicación web y de escritorio para gestionar el ciclo de vida de calibraciones de ECUs.",
       "en": "Web and desktop application for managing the lifecycle of ECU calibrations."
@@ -22,7 +28,14 @@
       "es": "Experiencia profesional · Kentia Engineering",
       "en": "Professional experience · Kentia Engineering"
     },
-    "tags": ["React", "Tauri", "FastAPI", "Python", "PostgreSQL", "Docker"],
+    "tags": [
+      "React",
+      "Tauri",
+      "FastAPI",
+      "Python",
+      "PostgreSQL",
+      "Docker"
+    ],
     "featured": true,
     "status": "in-progress",
     "brand": {
@@ -44,15 +57,39 @@
     "number": "02",
     "kind": "client",
     "category": "E-commerce",
-    "title": "DTF al metro — RM Ingenia",
-    "description": "Tienda online de impresión DTF por metros para un taller de Sevilla: presupuesto al instante, revisión automática del archivo, pago con tarjeta y panel de pedidos de escritorio.",
-    "longDescription": "Proyecto real para un cliente, de la maqueta al servidor. El cliente sube su PDF o imagen, la API comprueba resolución y medidas, calcula el precio y cobra con TPV Redsys. Incluye un montador de pliegos que encaja los diseños y genera el PDF a tamaño real, un personalizador de ropa sobre foto con la tarifa de casi 900 prendas, bonos, SEO local y cumplimiento LSSI/RGPD. El taller gestiona pedidos, envíos y correos desde una app de escritorio hecha con Tauri que se actualiza sola. Desplegada con Docker y Caddy en un VPS propio.",
+    "title": {
+      "es": "DTF al metro — RM Ingenia",
+      "en": "DTF by the metre — RM Ingenia"
+    },
+    "description": {
+      "es": "Tienda online de impresión DTF por metros para un taller de Sevilla: presupuesto al instante, revisión automática del archivo, pago con tarjeta y panel de pedidos de escritorio.",
+      "en": "Online store for DTF printing by the metre for a Seville workshop: instant quote, automatic file check, card payment and a desktop order panel."
+    },
+    "longDescription": {
+      "es": "Proyecto real para un cliente, de la maqueta al servidor. El cliente sube su PDF o imagen, la API comprueba resolución y medidas, calcula el precio y cobra con TPV Redsys. Incluye un montador de pliegos que encaja los diseños y genera el PDF a tamaño real, un personalizador de ropa sobre foto con la tarifa de casi 900 prendas, bonos, SEO local y cumplimiento LSSI/RGPD. El taller gestiona pedidos, envíos y correos desde una app de escritorio hecha con Tauri que se actualiza sola. Desplegada con Docker y Caddy en un VPS propio.",
+      "en": "Real client project, from mock-up to server. The customer uploads a PDF or image, the API checks resolution and size, prices it and charges through a Redsys terminal. It includes a sheet builder that nests designs and outputs a full-size PDF, a garment customiser over photos with prices for almost 900 items, vouchers, local SEO and legal compliance. The workshop handles orders, shipping and email from a self-updating Tauri desktop app. Deployed with Docker and Caddy on its own VPS."
+    },
     "image": "/images/dtf-al-metro.png",
     "mobileImage": "/images/dtf-al-metro-mobile.png",
     "year": "2026",
-    "role": { "es": "Full stack y despliegue", "en": "Full stack & deployment" },
-    "context": { "es": "Cliente real · RM Ingenia (Sevilla)", "en": "Real client · RM Ingenia (Seville)" },
-    "tags": ["Astro", "Tailwind", "FastAPI", "Python", "PostgreSQL", "Tauri", "Docker", "Caddy"],
+    "role": {
+      "es": "Full stack y despliegue",
+      "en": "Full stack & deployment"
+    },
+    "context": {
+      "es": "Cliente real · RM Ingenia (Sevilla)",
+      "en": "Real client · RM Ingenia (Seville)"
+    },
+    "tags": [
+      "Astro",
+      "Tailwind",
+      "FastAPI",
+      "Python",
+      "PostgreSQL",
+      "Tauri",
+      "Docker",
+      "Caddy"
+    ],
     "liveUrl": "https://dtfalmetro.es/",
     "featured": true,
     "status": "wip"
@@ -62,15 +99,38 @@
     "number": "03",
     "kind": "client",
     "category": "E-commerce",
-    "title": "Camisetas de grupo — RM Ingenia",
-    "description": "Tienda de camisetas personalizadas para peñas, equipos y viajes, con personalizador y pago con tarjeta.",
-    "longDescription": "Segunda tienda del ecosistema RM Ingenia, montada sobre la base de DTF al metro con el diseño del cliente. Catálogo de más de 750 prendas generado al compilar desde la tarifa del proveedor (sin costes en el navegador), personalizador para colocar el logo sobre la foto con precio al momento, carrito común y pago con TPV Redsys. Incluye páginas SEO con precios calculados, tests E2E con Playwright y despliegue detrás de un proxy Caddy compartido.",
+    "title": {
+      "es": "Camisetas de grupo — RM Ingenia",
+      "en": "Group T-shirts — RM Ingenia"
+    },
+    "description": {
+      "es": "Tienda de camisetas personalizadas para peñas, equipos y viajes, con personalizador y pago con tarjeta.",
+      "en": "Custom T-shirt store for clubs, teams and trips, with a customiser and card payment."
+    },
+    "longDescription": {
+      "es": "Segunda tienda del ecosistema RM Ingenia, montada sobre la base de DTF al metro con el diseño del cliente. Catálogo de más de 750 prendas generado al compilar desde la tarifa del proveedor (sin costes en el navegador), personalizador para colocar el logo sobre la foto con precio al momento, carrito común y pago con TPV Redsys. Incluye páginas SEO con precios calculados, tests E2E con Playwright y despliegue detrás de un proxy Caddy compartido.",
+      "en": "Second store in the RM Ingenia family, built on the DTF base with the client’s design. Catalogue of over 750 garments generated at build time from the supplier price list, a customiser to place the logo on the photo with live pricing, shared cart and Redsys payment. SEO pages with computed prices, Playwright end-to-end tests and deployment behind a shared Caddy proxy."
+    },
     "image": "/images/rm-grupos.png",
     "mobileImage": "/images/rm-grupos-mobile.png",
     "year": "2026",
-    "role": {"es": "Full stack y despliegue", "en": "Full stack & deployment"},
-    "context": {"es": "Cliente real · RM Ingenia (Sevilla)", "en": "Real client · RM Ingenia (Seville)"},
-    "tags": ["Astro", "FastAPI", "Python", "PostgreSQL", "Redsys", "Docker", "Caddy"],
+    "role": {
+      "es": "Full stack y despliegue",
+      "en": "Full stack & deployment"
+    },
+    "context": {
+      "es": "Cliente real · RM Ingenia (Sevilla)",
+      "en": "Real client · RM Ingenia (Seville)"
+    },
+    "tags": [
+      "Astro",
+      "FastAPI",
+      "Python",
+      "PostgreSQL",
+      "Redsys",
+      "Docker",
+      "Caddy"
+    ],
     "liveUrl": "https://personalizatuscamisetas.es/",
     "featured": true,
     "status": "wip"
@@ -80,15 +140,38 @@
     "number": "04",
     "kind": "client",
     "category": "E-commerce",
-    "title": "Ropa laboral — RM Ingenia",
-    "description": "Tienda de ropa de trabajo con el logo de la empresa, bordado o en DTF, con precio al momento.",
-    "longDescription": "Tienda B2B del ecosistema RM Ingenia: polos, chalecos, alta visibilidad y pantalones con el logo de la empresa. Catálogo por tipos y sectores con casi 1.300 prendas de dos proveedores, vitrina rotatoria, «uniforma a tu plantilla» desde el carrito, personalizador y pago con tarjeta. Mismo motor de precios en servidor, API FastAPI con tests y despliegue en el VPS compartido.",
+    "title": {
+      "es": "Ropa laboral — RM Ingenia",
+      "en": "Workwear — RM Ingenia"
+    },
+    "description": {
+      "es": "Tienda de ropa de trabajo con el logo de la empresa, bordado o en DTF, con precio al momento.",
+      "en": "Work clothing with the company logo, embroidered or DTF printed, with live pricing."
+    },
+    "longDescription": {
+      "es": "Tienda B2B del ecosistema RM Ingenia: polos, chalecos, alta visibilidad y pantalones con el logo de la empresa. Catálogo por tipos y sectores con casi 1.300 prendas de dos proveedores, vitrina rotatoria, «uniforma a tu plantilla» desde el carrito, personalizador y pago con tarjeta. Mismo motor de precios en servidor, API FastAPI con tests y despliegue en el VPS compartido.",
+      "en": "B2B store: polos, vests, high-visibility wear and trousers with the company logo. Catalogue by type and sector with almost 1,300 garments from two suppliers, “kit out your staff” from the cart, customiser and card payment. Same server-side pricing engine, tested FastAPI service and shared VPS deployment."
+    },
     "image": "/images/rm-laboral.png",
     "mobileImage": "/images/rm-laboral-mobile.png",
     "year": "2026",
-    "role": {"es": "Full stack y despliegue", "en": "Full stack & deployment"},
-    "context": {"es": "Cliente real · RM Ingenia (Sevilla)", "en": "Real client · RM Ingenia (Seville)"},
-    "tags": ["Astro", "FastAPI", "Python", "PostgreSQL", "Redsys", "Docker", "Caddy"],
+    "role": {
+      "es": "Full stack y despliegue",
+      "en": "Full stack & deployment"
+    },
+    "context": {
+      "es": "Cliente real · RM Ingenia (Sevilla)",
+      "en": "Real client · RM Ingenia (Seville)"
+    },
+    "tags": [
+      "Astro",
+      "FastAPI",
+      "Python",
+      "PostgreSQL",
+      "Redsys",
+      "Docker",
+      "Caddy"
+    ],
     "liveUrl": "https://tuuniformelaboral.es/",
     "featured": true,
     "status": "wip"
@@ -98,15 +181,38 @@
     "number": "05",
     "kind": "client",
     "category": "E-commerce",
-    "title": "Merchandising — RM Ingenia",
-    "description": "Tienda de regalos de empresa con logo: tazas, bolígrafos, mochilas, lanyards y kits.",
-    "longDescription": "Tienda de merchandising del ecosistema RM Ingenia para empresas, colegios, eventos y ayuntamientos. Catálogo por categorías y kits, elección de zona de marcaje con precio y pago o petición de presupuesto, y la misma base técnica que el resto de tiendas: Astro, API FastAPI, PostgreSQL y despliegue con Docker detrás del proxy común.",
+    "title": {
+      "es": "Merchandising — RM Ingenia",
+      "en": "Merchandising — RM Ingenia"
+    },
+    "description": {
+      "es": "Tienda de regalos de empresa con logo: tazas, bolígrafos, mochilas, lanyards y kits.",
+      "en": "Corporate gifts with your logo: mugs, pens, backpacks, lanyards and kits."
+    },
+    "longDescription": {
+      "es": "Tienda de merchandising del ecosistema RM Ingenia para empresas, colegios, eventos y ayuntamientos. Catálogo por categorías y kits, elección de zona de marcaje con precio y pago o petición de presupuesto, y la misma base técnica que el resto de tiendas: Astro, API FastAPI, PostgreSQL y despliegue con Docker detrás del proxy común.",
+      "en": "Merchandising store for companies, schools, events and councils. Catalogue by category and kits, choice of print area with price, payment or quote request, on the same base as the other stores: Astro, FastAPI, PostgreSQL and Docker behind the common proxy."
+    },
     "image": "/images/rm-merch.png",
     "mobileImage": "/images/rm-merch-mobile.png",
     "year": "2026",
-    "role": {"es": "Full stack y despliegue", "en": "Full stack & deployment"},
-    "context": {"es": "Cliente real · RM Ingenia (Sevilla)", "en": "Real client · RM Ingenia (Seville)"},
-    "tags": ["Astro", "FastAPI", "Python", "PostgreSQL", "Redsys", "Docker", "Caddy"],
+    "role": {
+      "es": "Full stack y despliegue",
+      "en": "Full stack & deployment"
+    },
+    "context": {
+      "es": "Cliente real · RM Ingenia (Sevilla)",
+      "en": "Real client · RM Ingenia (Seville)"
+    },
+    "tags": [
+      "Astro",
+      "FastAPI",
+      "Python",
+      "PostgreSQL",
+      "Redsys",
+      "Docker",
+      "Caddy"
+    ],
     "liveUrl": "https://turegalopersonalizado.es/",
     "featured": true,
     "status": "wip"
@@ -115,17 +221,40 @@
     "id": "rm-corporativa",
     "number": "06",
     "kind": "client",
-    "category": {"es": "Web corporativa", "en": "Corporate website"},
-    "title": "RM Ingenia — web corporativa",
-    "description": "Web de la empresa que reparte a sus cinco marcas: pulseras, DTF, ropa de grupo, laboral y merchandising.",
-    "longDescription": "Web principal de RM Ingenia, portada a Astro desde el diseño del cliente: presenta la fábrica de Gelves y dirige a cada una de sus tiendas. Su proxy Caddy sirve las cinco webs del ecosistema en un mismo VPS con certificados automáticos y copias nocturnas. Pendiente de pasar el dominio rmingenia.com desde el hosting anterior.",
+    "category": {
+      "es": "Web corporativa",
+      "en": "Corporate website"
+    },
+    "title": {
+      "es": "RM Ingenia — web corporativa",
+      "en": "RM Ingenia — corporate website"
+    },
+    "description": {
+      "es": "Web de la empresa que reparte a sus cinco marcas: pulseras, DTF, ropa de grupo, laboral y merchandising.",
+      "en": "Company site that routes visitors to its five brands: wristbands, DTF, group clothing, workwear and merchandising."
+    },
+    "longDescription": {
+      "es": "Web principal de RM Ingenia, portada a Astro desde el diseño del cliente: presenta la fábrica de Gelves y dirige a cada una de sus tiendas. Su proxy Caddy sirve las cinco webs del ecosistema en un mismo VPS con certificados automáticos y copias nocturnas. Pendiente de pasar el dominio rmingenia.com desde el hosting anterior.",
+      "en": "Main RM Ingenia website, ported to Astro from the client’s design: it presents the factory in Gelves and links to each store. Its Caddy proxy serves the five sites on one VPS with automatic certificates and nightly backups. The rmingenia.com domain is still to be moved from the previous host."
+    },
     "image": "/images/rm-corporativa.png",
     "mobileImage": "/images/rm-corporativa-mobile.png",
     "shotHost": "rmingenia.com",
     "year": "2026",
-    "role": {"es": "Full stack y despliegue", "en": "Full stack & deployment"},
-    "context": {"es": "Cliente real · RM Ingenia (Sevilla)", "en": "Real client · RM Ingenia (Seville)"},
-    "tags": ["Astro", "CSS", "Caddy", "Docker"],
+    "role": {
+      "es": "Full stack y despliegue",
+      "en": "Full stack & deployment"
+    },
+    "context": {
+      "es": "Cliente real · RM Ingenia (Sevilla)",
+      "en": "Real client · RM Ingenia (Seville)"
+    },
+    "tags": [
+      "Astro",
+      "CSS",
+      "Caddy",
+      "Docker"
+    ],
     "featured": true,
     "status": "wip"
   },
@@ -134,15 +263,37 @@
     "number": "07",
     "kind": "personal",
     "category": "Aplicación Web",
-    "title": "RefrigeraSpace",
-    "description": "Aplicación web para el cálculo de frigorías y selección de equipos de aire acondicionado. Incluye scraping automático de catálogos, generación de PDF personalizada, panel de administración completo y sistema de usuarios con roles.",
-    "longDescription": "Desarrollada con Laravel 12 como proyecto final del Grado Superior DAW. El sistema calcula automáticamente las necesidades de climatización de un espacio según sus dimensiones y orientación, cruza los resultados con un catálogo obtenido mediante scraping y recomienda el equipo más adecuado. Los presupuestos se exportan a PDF directamente desde el navegador.",
+    "title": {
+      "es": "RefrigeraSpace",
+      "en": "RefrigeraSpace"
+    },
+    "description": {
+      "es": "Aplicación web para el cálculo de frigorías y selección de equipos de aire acondicionado. Incluye scraping automático de catálogos, generación de PDF personalizada, panel de administración completo y sistema de usuarios con roles.",
+      "en": "Web app that sizes cooling needs and picks air-conditioning units, with catalogue scraping, PDF quotes, an admin panel and user roles."
+    },
+    "longDescription": {
+      "es": "Desarrollada con Laravel 12 como proyecto final del Grado Superior DAW. El sistema calcula automáticamente las necesidades de climatización de un espacio según sus dimensiones y orientación, cruza los resultados con un catálogo obtenido mediante scraping y recomienda el equipo más adecuado. Los presupuestos se exportan a PDF directamente desde el navegador.",
+      "en": "Built with Laravel 12 as the final project of my web development diploma. It computes the cooling a room needs from its size and orientation, matches it against a scraped catalogue and recommends the best unit. Quotes export to PDF from the browser."
+    },
     "image": "/images/RefrigeraSpace.png",
     "mobileImage": "/images/RefrigeraSpace-mobile.png",
     "year": "2025",
-    "role": { "es": "Full stack en solitario", "en": "Solo full stack" },
-    "context": { "es": "Proyecto final · Grado Superior DAW", "en": "Final project · Higher Diploma in Web Development" },
-    "tags": ["Laravel", "PHP", "MySQL", "Tailwind", "JavaScript", "Node.js"],
+    "role": {
+      "es": "Full stack en solitario",
+      "en": "Solo full stack"
+    },
+    "context": {
+      "es": "Proyecto final · Grado Superior DAW",
+      "en": "Final project · Higher Diploma in Web Development"
+    },
+    "tags": [
+      "Laravel",
+      "PHP",
+      "MySQL",
+      "Tailwind",
+      "JavaScript",
+      "Node.js"
+    ],
     "liveUrl": "https://refrigeraspace.onrender.com/",
     "githubUrl": "https://github.com/Ismael-PR-99/RefrigeraSpace",
     "featured": true,
@@ -153,15 +304,37 @@
     "number": "08",
     "kind": "personal",
     "category": "E-commerce",
-    "title": "4BITO — Retro Sports",
-    "description": "E-commerce de camisetas y cuadros de fútbol retro. Backend Node/Express con PostgreSQL 18, frontend Angular 19, panel de administración completo y cliente de escritorio empaquetado con Tauri.",
-    "longDescription": "Tienda con búsqueda full-text, pagos por PayPal y tarjeta, stock por talla, lista de deseos, comparador, reseñas moderadas, devoluciones y chat de soporte con motor de intenciones propio. El panel de administración cubre pedidos, inventario, ventas y moderación. La misma app Angular se empaqueta además como ejecutable de escritorio nativo con Tauri 2 (instaladores MSI y NSIS para Windows).",
+    "title": {
+      "es": "4BITO — Retro Sports",
+      "en": "4BITO — Retro Sports"
+    },
+    "description": {
+      "es": "E-commerce de camisetas y cuadros de fútbol retro. Backend Node/Express con PostgreSQL 18, frontend Angular 19, panel de administración completo y cliente de escritorio empaquetado con Tauri.",
+      "en": "E-commerce for retro football shirts and prints: Node/Express and PostgreSQL backend, Angular frontend, full admin panel and a Tauri desktop client."
+    },
+    "longDescription": {
+      "es": "Tienda con búsqueda full-text, pagos por PayPal y tarjeta, stock por talla, lista de deseos, comparador, reseñas moderadas, devoluciones y chat de soporte con motor de intenciones propio. El panel de administración cubre pedidos, inventario, ventas y moderación. La misma app Angular se empaqueta además como ejecutable de escritorio nativo con Tauri 2 (instaladores MSI y NSIS para Windows).",
+      "en": "Store with full-text search, PayPal and card payments, stock per size, wish list, comparison, moderated reviews, returns and a support chat with its own intent engine. The admin panel covers orders, inventory, sales and moderation. The same Angular app also ships as a native Windows desktop build with Tauri 2."
+    },
     "image": "/images/4bito.png",
     "mobileImage": "/images/4bito-mobile.png",
     "year": "2026",
-    "role": { "es": "Full stack en solitario", "en": "Solo full stack" },
-    "context": { "es": "Proyecto personal", "en": "Personal project" },
-    "tags": ["Angular", "Node.js", "TypeScript", "PostgreSQL", "Express", "Tauri"],
+    "role": {
+      "es": "Full stack en solitario",
+      "en": "Solo full stack"
+    },
+    "context": {
+      "es": "Proyecto personal",
+      "en": "Personal project"
+    },
+    "tags": [
+      "Angular",
+      "Node.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Express",
+      "Tauri"
+    ],
     "liveUrl": "https://github.com/Ismael-PR-99/4bito",
     "githubUrl": "https://github.com/Ismael-PR-99/4bito",
     "downloadUrl": "https://github.com/Ismael-PR-99/4bito/releases/tag/desktop-v0.1.0",

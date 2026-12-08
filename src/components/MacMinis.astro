@@ -2,7 +2,6 @@
 // Two Mac minis "at work": status light and a progress bar that keeps
 // filling. Shared by the home teaser and the "now" page.
 import { type Lang } from '@i18n/ui';
-import Cat from '@components/Cat.astro';
 
 interface Props { lang?: Lang; }
 const { lang = 'es' } = Astro.props;
@@ -10,8 +9,6 @@ const es = lang === 'es';
 ---
 
 <figure class="minis" aria-hidden="true">
-  <Cat pose="sleep" coat="ginger" theme="light" at="right: 0.5rem" />
-  <Cat pose="sleep" coat="siamese" theme="dark" at="right: 0.5rem" flip />
   {[0, 1].map((i) => (
     <div class="mini" style={`--i: ${i}`}>
       <div class="mini-box"><span class="mini-led"></span><span class="mini-logo"></span></div>

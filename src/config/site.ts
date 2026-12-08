@@ -4,8 +4,8 @@ export const BASE_URL = '/PortfolioIsmaelPR';
 export const PROFILE = {
   name: 'Ismael Piña Ramos',
   role: {
-    es: 'Desarrollador Web Full Stack',
-    en: 'Full Stack Web Developer',
+    es: 'IA aplicada y ciberseguridad',
+    en: 'Applied AI and cybersecurity',
   },
   location: 'Sevilla, España',
   available: true,

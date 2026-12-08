@@ -1,10 +1,8 @@
 ---
-// No hamburger, no overlay: on small screens the header keeps a strip of
-// links. Portfolio sections stay here; services, quote and contact are
-// handled on the studio site, so those links go straight to it.
+// No hamburger: small screens show a strip of links that folds away on scroll.
 import { type Lang } from '@i18n/ui';
 import { getAlternateLang, getAlternatePath, getHomePath, getNowPath } from '@i18n/utils';
-import { BASE_URL, STUDIO_URL } from '@config/site';
+import { BASE_URL, SOCIALS } from '@config/site';
 import ThemeToggle from '@components/ThemeToggle.astro';
 
 interface Props {
@@ -23,12 +21,11 @@ const anchor = (id: string) => (onHome ? id : `${home}${id}`);
 
 // `short` is the label for the mobile strip, where all five must fit at once
 const navLinks = [
-  { href: now, label: es ? 'Ahora' : 'Now', short: es ? 'Ahora' : 'Now', external: false },
-  { href: anchor('#stack'), label: 'Stack', short: 'Stack', external: false },
-  { href: anchor('#timeline'), label: es ? 'Trayectoria' : 'Journey', short: es ? 'Trayectoria' : 'Journey', external: false },
   { href: anchor('#projects'), label: es ? 'Proyectos' : 'Projects', short: es ? 'Proyectos' : 'Projects', external: false },
-  { href: `${STUDIO_URL}/#servicios`, label: es ? 'Servicios' : 'Services', short: es ? 'Servicios' : 'Services', external: true },
-  { href: `${STUDIO_URL}/#calculadora`, label: es ? 'Presupuesto' : 'Quote', short: es ? 'Presupuesto' : 'Quote', external: true },
+  { href: now, label: es ? 'Ahora' : 'Now', short: es ? 'Ahora' : 'Now', external: false },
+  { href: anchor('#timeline'), label: es ? 'Trayectoria' : 'Journey', short: es ? 'Trayectoria' : 'Journey', external: false },
+  { href: anchor('#stack'), label: 'Stack', short: 'Stack', external: false },
+  { href: anchor('#contact'), label: es ? 'Contacto' : 'Contact', short: es ? 'Contacto' : 'Contact', external: false },
 ];
 ---
 
@@ -67,9 +64,9 @@ const navLinks = [
         <span class="lang-alt">{alternateLang.toUpperCase()}</span>
       </a>
 
-      <a href={`${STUDIO_URL}/#contacto`} class="btn btn-primary nav-cta" target="_blank" rel="noopener">
-        <span class="cta-long">{es ? 'Pedir presupuesto' : 'Get a quote'}</span>
-        <span class="cta-short">{es ? 'Presupuesto' : 'Quote'}</span>
+      <a href={SOCIALS.cv} class="btn btn-primary nav-cta" target="_blank" rel="noopener">
+        <span class="cta-long">{es ? 'Descargar CV' : 'Download CV'}</span>
+        <span class="cta-short">CV</span>
       </a>
     </div>
   </nav>
@@ -455,5 +452,15 @@ const navLinks = [
       -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
       mask-image: linear-gradient(90deg, #000 85%, transparent);
     }
+  }
+
+  /* Phones: the link strip folds away once you scroll, leaving a single row */
+  @media (max-width: 1080px) {
+    .nav-sections { max-height: 48px; overflow: hidden; transition: max-height 200ms ease, visibility 200ms; }
+    .nav-header.scrolled .nav-sections { max-height: 0; visibility: hidden; }
+  }
+  @media (max-width: 420px) {
+    .nav-sections ul { gap: 0; justify-content: space-between; }
+    .nav-sections .nav-chip { padding-inline: 0.3rem; }
   }
 </style>
