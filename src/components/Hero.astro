@@ -675,10 +675,54 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
   @media (max-width: 1080px) {
     .hero-section { padding-top: calc(105px + 1rem); }
   }
-  @media (max-width: 700px) {
-    /* Name and role before the photo */
-    .hero-visual { order: 1; }
-    .hero-name .name-letters { font-size: 0.95em; }
-  }
   .hero-stats .stat-num { font-family: var(--font-display); font-weight: 400; }
+
+  /* Phones held upright: name, role, buttons and photo fill exactly the first
+     screen, whatever its height. The photo takes the space that is left. */
+  @media (max-width: 700px) and (orientation: portrait) {
+    .hero-section { min-height: 100svh; justify-content: flex-start; padding-top: calc(105px + env(safe-area-inset-top, 0px) + 0.75rem); padding-bottom: 2rem; }
+    .hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .hero-content { display: contents; }
+    .availability-badge { order: 1; align-self: flex-start; margin: 0 0 0.5rem; }
+    .hero-name { order: 2; margin: 0; }
+    .hero-greeting { display: none; }
+    .hero-name .name-letters { font-size: 0.95em; }
+    .hero-role { order: 3; margin: 0.5rem 0 0; font-size: 1.25rem; }
+    .hero-ctas { order: 4; margin: 0.9rem 0 0; flex-wrap: nowrap; gap: 0.6rem; }
+    .hero-ctas .btn { flex: 1; justify-content: center; padding-inline: 0.75rem; white-space: nowrap; }
+    .hero-visual {
+      --ph: clamp(150px, calc(100svh - 410px - env(safe-area-inset-top, 0px)), 460px);
+      order: 5; margin: 3.75rem 0 0; display: flex; justify-content: center;
+    }
+    .portrait { width: auto; max-width: 100%; height: var(--ph); aspect-ratio: 4 / 5; margin: 0; }
+    .portrait picture { display: block; height: 100%; }
+    .portrait-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+    .now-card { display: none; }
+    .hero-bio { order: 6; margin: 2.5rem 0 0; }
+    .hero-stats { order: 7; margin-top: 1.5rem; }
+  }
+  @media (max-width: 700px) and (orientation: portrait) and (max-height: 600px) {
+    .availability-badge { display: none; }
+    .hero-visual { margin-top: 3.25rem; --ph: clamp(120px, calc(100svh - 414px), 300px); }
+  }
+  @media (max-width: 340px) {
+    .hero-ctas .btn { font-size: 0.8125rem; padding-inline: 0.5rem; gap: 0.3rem; }
+  }
+  /* Phones held sideways: text on the left, photo on the right, one screen */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero-section { min-height: 100svh; justify-content: flex-start; padding-top: calc(105px + 0.5rem); padding-bottom: 1rem; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1.5rem; }
+    .hero-content { display: flex; flex-direction: column; grid-column: 1; grid-row: 1; }
+    .availability-badge, .hero-greeting, .now-card { display: none; }
+    .hero-name { margin: 0; }
+    .hero-name .name-letters { font-size: 0.7em; }
+    .hero-role { margin: 0.4rem 0 0; font-size: 1.1rem; }
+    .hero-ctas { order: 1; margin: 0.6rem 0 0; }
+    .hero-bio { order: 2; margin-top: 2rem; }
+    .hero-stats { order: 3; }
+    .hero-visual { grid-column: 2; grid-row: 1; order: 0; margin: 3rem 1rem 0 0; }
+    .portrait { width: auto; height: clamp(140px, calc(100svh - 190px), 320px); aspect-ratio: 4 / 5; margin: 0; }
+    .portrait picture { display: block; height: 100%; }
+    .portrait-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+  }
 </style>
