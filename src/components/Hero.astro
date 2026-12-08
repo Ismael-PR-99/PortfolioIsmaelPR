@@ -1,42 +1,25 @@
 ---
-import Cat from '@components/Cat.astro';
-import CatBed from '@components/CatBed.astro';
 import { getNowPath } from '@i18n/utils';
 import { BASE_URL, PROFILE, SOCIALS } from '@config/site';
 import { type Lang } from '@i18n/ui';
+import Cat from '@components/Cat.astro';
 import { useTranslations } from '@i18n/utils';
-import projects from '@data/projects.json';
-import { stack } from '@data/stack';
-import { timeline } from '@data/timeline';
 
 interface Props { lang?: Lang; }
 const { lang = 'es' } = Astro.props;
 const t = useTranslations(lang);
+const es = lang === 'es';
 
 const photo = `${BASE_URL}/images/ismael-retrato`;
 
-const chips = [t('hero.chip.location'), t('hero.chip.level'), t('hero.chip.type')];
-const [roleBefore, roleAfter] = t('hero.role').split('Full Stack');
-// The accent word types through these; the markup itself ships as "Full Stack"
-const roleWords = ['Full Stack', 'Backend', 'Frontend', 'Laravel', 'Java'];
-
-// Real counts, derived from the same data the other sections render —
-// never hand-typed numbers that drift out of sync.
-const stats = [
-  { value: projects.length, label: t('hero.stat.projects') },
-  { value: stack.reduce((n, c) => n + c.techs.length, 0), label: t('hero.stat.techs') },
-  { value: timeline.length, label: t('hero.stat.milestones') },
+// Real results, already published on the "now" page. Server-rendered: no JS.
+const results = [
+  { value: '0 → 98 %', label: es ? 'aciertos del asistente en pruebas' : 'assistant accuracy in tests' },
+  { value: '83 → 98 %', label: es ? 'búsqueda RAG (top 5)' : 'RAG retrieval (top 5)' },
+  { value: '86 %', label: es ? 'falsos positivos descartados' : 'false positives dropped' },
 ];
 
-// Marks used in the portrait frame — the stack he actually ships with.
-const frameTech = ['Java', 'Laravel', 'React', 'Python', 'PostgreSQL'];
-
-// Split the name at build time so each letter can carry its own animation
-// delay. Done here rather than in a client script so the markup ships whole
-// and the entrance stays pure CSS.
-// Grouped by word: each word stays on one line (letters are inline-blocks, so
-// without the group a line could break mid-word) and drifts on its own when
-// the hero scrolls away.
+// Split the name at build time so each letter can carry its own entrance delay.
 let letterIndex = 0;
 const nameWords = PROFILE.name.split(' ').map((word) =>
   [...word].map((char) => ({ char, i: letterIndex++ }))
@@ -54,7 +37,8 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
 
       <h1 class="hero-name" style="--i: 1">
         <span class="hero-greeting">{t('hero.greeting')}</span>
-        <span class="name-letters" aria-label={PROFILE.name}>
+        <span class="sr-only">{PROFILE.name}</span>
+        <span class="name-letters" aria-hidden="true">
           {
             nameWords.map((letters, w) => (
               <>
@@ -70,15 +54,10 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
         </span>
       </h1>
 
-      <p class="hero-role" style="--i: 2">
-        {roleBefore}<span class="role-accent" data-words={roleWords.join('|')}>Full Stack</span>{roleAfter}
-      </p>
+      <p class="hero-role" style="--i: 2">{t('hero.role')}</p>
 
       <p class="hero-bio" style="--i: 3">{t('hero.bio')}</p>
 
-      <ul class="hero-chips" style="--i: 4" aria-label="Perfil profesional">
-        {chips.map((chip) => <li class="chip">{chip}</li>)}
-      </ul>
 
       <div class="hero-ctas" style="--i: 5">
         <a href="#projects" class="btn btn-primary">
@@ -104,10 +83,10 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
       </div>
 
       <ul class="hero-stats" style="--i: 6">
-        {stats.map((stat) => (
+        {results.map((r) => (
           <li>
-            <span class="stat-num" data-count={stat.value}>0</span>
-            <span class="stat-label">{stat.label}</span>
+            <span class="stat-num">{r.value}</span>
+            <span class="stat-label">{r.label}</span>
           </li>
         ))}
       </ul>
@@ -116,7 +95,8 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
     <!-- Right: portrait -->
     <div class="hero-visual" style="--i: 3">
       <figure class="portrait">
-        <Cat pose="sleep" coat="calico" theme="light" at="left: 0.5rem" />
+        <Cat pose="sleep" coat="black" theme="light" at="left: 0.5rem" />
+        <Cat pose="sleep" coat="siamese" theme="dark" at="left: 0.5rem" />
         <span class="portrait-frame" aria-hidden="true"></span>
 
         <picture>
@@ -144,97 +124,9 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
         </figcaption>
       </figure>
 
-      <ul class="frame-tech" aria-hidden="true">
-        {frameTech.map((tech) => <li>{tech}</li>)}
-      </ul>
-
-      <!-- Floor for the dark-theme bed, under the photo: on top of it the bed looked like a nest on his head -->
-      <div class="cat-spot" aria-hidden="true">
-        <CatBed theme="dark" at="left: calc(50% - var(--cat-w) * 1.05)" />
-        <Cat pose="sleep" coat="grey" theme="dark" at="left: calc(50% - var(--cat-w) * 0.15)" bed />
-        <Cat pose="sleep" coat="calico" theme="dark" at="left: calc(50% - var(--cat-w) * 0.85)" flip bed />
-      </div>
     </div>
   </div>
-
-  <a href="#stack" class="scroll-cue" aria-label={t('hero.scroll')}>
-    <span class="scroll-cue-line" aria-hidden="true"></span>
-    <span class="scroll-cue-text">{t('hero.scroll')}</span>
-  </a>
 </section>
-
-<script>
-  // Counts up once, the first time the hero is on screen. Hero renders above
-  // the fold, so this fires almost immediately on load — it's still an
-  // IntersectionObserver rather than a load listener so it also works if the
-  // page is opened mid-scroll (e.g. via a same-page anchor link).
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const nums = document.querySelectorAll<HTMLElement>('.stat-num');
-
-  function countUp(el: HTMLElement) {
-    const target = Number(el.dataset.count);
-    if (reduced.matches || !target) {
-      el.textContent = String(target);
-      return;
-    }
-    const duration = 900;
-    const start = performance.now();
-    function frame(now: number) {
-      const p = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = String(Math.round(target * eased));
-      if (p < 1) {
-        requestAnimationFrame(frame);
-      } else if ('vibrate' in navigator) {
-        // A single, tiny tick — only devices with real haptics have this API,
-        // so it never fires as an unwanted buzz on desktop.
-        navigator.vibrate(12);
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        countUp(entry.target as HTMLElement);
-      }
-    },
-    { threshold: 0.6 }
-  );
-
-  nums.forEach((el) => observer.observe(el));
-
-  // Typewriter on the accent word of the role. The full phrase stays in the
-  // h1/aria context for crawlers and screen readers, so this is decoration only.
-  const accent = document.querySelector<HTMLElement>('.role-accent');
-  const words = accent?.dataset.words?.split('|') ?? [];
-  if (accent && words.length > 1 && !reduced.matches) {
-    accent.classList.add('is-typing');
-    let w = 0;
-    let n = words[0].length;
-    let deleting = false;
-    const tick = () => {
-      const word = words[w];
-      accent.textContent = word.slice(0, n);
-      let wait = deleting ? 45 : 85;
-      if (!deleting && n === word.length) {
-        deleting = true;
-        wait = 1800;
-      } else if (deleting && n === 0) {
-        deleting = false;
-        w = (w + 1) % words.length;
-        wait = 300;
-      } else {
-        n += deleting ? -1 : 1;
-      }
-      window.setTimeout(tick, wait);
-    };
-    window.setTimeout(tick, 2600);
-  }
-</script>
 
 <style>
   /* ---------------------------------------------------------------
@@ -774,4 +666,19 @@ const nameWords = PROFILE.name.split(' ').map((word) =>
       text-align: center;
     }
   }
+
+  .hero-role { font-size: var(--step-3); }
+  .hero-name .name-letters { font-size: 0.72em; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .hero-stats .stat-num { display: block; white-space: nowrap; font-size: var(--step-2); }
+  .hero-stats .stat-label { display: block; text-transform: none; letter-spacing: 0; font-size: var(--step--1); color: var(--color-text-muted); }
+  @media (max-width: 1080px) {
+    .hero-section { padding-top: calc(105px + 1rem); }
+  }
+  @media (max-width: 700px) {
+    /* Name and role before the photo */
+    .hero-visual { order: 1; }
+    .hero-name .name-letters { font-size: 0.95em; }
+  }
+  .hero-stats .stat-num { font-family: var(--font-display); font-weight: 400; }
 </style>

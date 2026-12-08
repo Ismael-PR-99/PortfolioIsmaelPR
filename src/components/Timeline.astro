@@ -68,7 +68,8 @@ function badgeLabel(badge: string, l: Lang): string {
       }
     </div>
 
-    <ol id="timeline-list" class="timeline-list" role="tabpanel">
+    <div id="timeline-list" role="tabpanel">
+    <ol class="timeline-list">
       {
         timeline.map((item, i) => (
           <li
@@ -130,6 +131,7 @@ function badgeLabel(badge: string, l: Lang): string {
         ))
       }
     </ol>
+    </div>
   </div>
 </section>
 

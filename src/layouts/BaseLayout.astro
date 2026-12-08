@@ -2,10 +2,9 @@
 import '../styles/global.css';
 import { SITE_URL, BASE_URL, PROFILE, SOCIALS } from '@config/site';
 import { type Lang, getAlternateLang, getAlternatePath } from '@i18n/utils';
-import Smoke from '@components/Smoke.astro';
-import CatBrain from '@components/CatBrain.astro';
 import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
+import Smoke from '@components/Smoke.astro';
 import SocialLinks from '@components/SocialLinks.astro';
 
 interface Props {
@@ -16,7 +15,7 @@ interface Props {
 
 const { lang = 'es', title, description } = Astro.props;
 
-const defaultTitle = `${PROFILE.name} — Full Stack Developer`;
+const defaultTitle = `${PROFILE.name} — ${lang === 'es' ? 'IA aplicada y ciberseguridad' : 'Applied AI and cybersecurity'}`;
 const defaultDesc =
   lang === 'es'
     ? 'Desarrollador en Sevilla. Trabajo en IA y ciberseguridad en Kentia Engineering y contribuyo a software para calibración de ECUs. React, Tauri, FastAPI y PostgreSQL.'
@@ -30,8 +29,8 @@ const canonical = `${SITE_URL}${Astro.url.pathname}`;
 const ogImage = `${SITE_URL}${BASE_URL}/images/${lang === 'en' ? 'og-en' : 'og'}.png`;
 const ogImageAlt =
   lang === 'es'
-    ? `${PROFILE.name} — Desarrollador Web Full Stack`
-    : `${PROFILE.name} — Full Stack Web Developer`;
+    ? `${PROFILE.name} — IA aplicada y ciberseguridad`
+    : `${PROFILE.name} — Applied AI and cybersecurity`;
 // schema.org/Person wants an actual photo of the person, not the social card.
 const photoUrl = `${SITE_URL}${BASE_URL}/images/ismael-retrato.jpg`;
 const ogLocale = lang === 'es' ? 'es_ES' : 'en_US';
@@ -140,7 +139,6 @@ const jsonLd = {
       <slot />
     </main>
     <Footer lang={lang} />
-    <CatBrain />
 
     <script>
       // One observer for every [data-reveal] on the page. Individual sections

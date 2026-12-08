@@ -9,18 +9,6 @@ interface Props { lang?: Lang; }
 const { lang = 'es' } = Astro.props;
 const es = lang === 'es';
 const href = getNowPath(lang);
-
-const stats = es
-  ? [
-      { value: '0 → 98 %', label: 'aciertos del asistente' },
-      { value: '83 → 98 %', label: 'búsqueda RAG (top 5)' },
-      { value: '86 %', label: 'falsos positivos descartados' },
-    ]
-  : [
-      { value: '0 → 98 %', label: 'assistant accuracy' },
-      { value: '83 → 98 %', label: 'RAG retrieval (top 5)' },
-      { value: '86 %', label: 'false positives dropped' },
-    ];
 ---
 
 <section class="now-teaser" aria-labelledby="now-teaser-title">
@@ -36,9 +24,6 @@ const stats = es
             ? 'Modelos de lenguaje propios, asistentes que citan sus fuentes y auditorías de seguridad con IA. Sin mandar datos fuera.'
             : 'Our own language models, assistants that cite their sources and AI-assisted security audits. No data leaves the building.'}
         </p>
-        <ul class="teaser-stats" role="list">
-          {stats.map((s) => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
-        </ul>
         <span class="teaser-cta">{es ? 'Ver qué estoy haciendo' : 'See what I’m up to'} <span aria-hidden="true">→</span></span>
       </div>
       <div class="teaser-visual">

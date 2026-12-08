@@ -19,20 +19,14 @@ export const ui = {
     // Hero
     'hero.badge': 'Abierto a nuevas oportunidades',
     'hero.greeting': 'Hola, soy',
-    'hero.role': 'Desarrollador Web Full Stack',
+    'hero.role':
+      'IA aplicada y ciberseguridad',
     'hero.bio':
-      'En Kentia Engineering trabajo en IA aplicada y ciberseguridad: entreno modelos de lenguaje que corren en local en Mac mini M4, construyo asistentes y RAG, y audito aplicaciones web. Base full stack con Python, FastAPI, React y PostgreSQL.',
-    'hero.chip.location': 'Sevilla, España',
-    'hero.chip.level': 'Junior',
-    'hero.chip.type': 'Full Stack',
+      'Trabajo en Kentia Engineering: entreno modelos de lenguaje que corren en local, construyo asistentes que citan sus fuentes y audito aplicaciones web. Mi base es full stack: Python, FastAPI, React y PostgreSQL.',
     'hero.cta.projects': 'Ver proyectos',
     'hero.cta.cv': 'Descargar CV',
     'hero.now.label': 'Ahora',
     'hero.now.role': 'IA y Ciberseguridad en Kentia Engineering',
-    'hero.scroll': 'Desplázate',
-    'hero.stat.projects': 'Proyectos',
-    'hero.stat.techs': 'Tecnologías',
-    'hero.stat.milestones': 'Hitos',
 
     // Stack
     'stack.label': 'Tecnologías',
@@ -113,20 +107,14 @@ export const ui = {
     // Hero
     'hero.badge': 'Open to new opportunities',
     'hero.greeting': 'Hi, I\'m',
-    'hero.role': 'Full Stack Web Developer',
+    'hero.role':
+      'Applied AI and cybersecurity',
     'hero.bio':
-      'At Kentia Engineering I work on applied AI and cybersecurity: I train language models that run locally on Mac mini M4 machines, build assistants and RAG, and audit web applications. Full stack background with Python, FastAPI, React and PostgreSQL.',
-    'hero.chip.location': 'Seville, Spain',
-    'hero.chip.level': 'Junior',
-    'hero.chip.type': 'Full Stack',
+      'I work at Kentia Engineering: I train language models that run locally, build assistants that cite their sources and audit web applications. My background is full stack: Python, FastAPI, React and PostgreSQL.',
     'hero.cta.projects': 'See projects',
     'hero.cta.cv': 'Download CV',
     'hero.now.label': 'Now',
     'hero.now.role': 'AI & Cybersecurity at Kentia Engineering',
-    'hero.scroll': 'Scroll',
-    'hero.stat.projects': 'Projects',
-    'hero.stat.techs': 'Technologies',
-    'hero.stat.milestones': 'Milestones',
 
     // Stack
     'stack.label': 'Technologies',

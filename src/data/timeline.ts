@@ -60,6 +60,9 @@ export const timeline: TimelineItem[] = [
     tags: ['React', 'Tauri', 'FastAPI', 'PostgreSQL'],
   },
   {
+    titleEn: "IFCD0112 — Object-Oriented Programming and Relational Databases",
+    locationEn: "Seville, Spain",
+    descriptionEn: "Level 3 professional certificate. Deeper work in object-oriented programming, relational databases and cross-platform application development.",
     id: 'ifcd0112',
     type: 'education',
     badge: 'Certificación',
@@ -74,6 +77,9 @@ export const timeline: TimelineItem[] = [
     current: true,
   },
   {
+    titleEn: "Software developer intern",
+    locationEn: "Alcalá de Guadaíra, Seville",
+    descriptionEn: "Internship for my web development diploma. Web applications with Vue.js, Spring Boot and Laravel, with Git and GitHub, in the council’s IT department.",
     id: 'practicas-alcala',
     type: 'experience',
     badge: 'Prácticas',
@@ -87,6 +93,9 @@ export const timeline: TimelineItem[] = [
     tags: ['Vue.js', 'Spring Boot', 'Laravel', 'JavaScript', 'PHP', 'GitHub'],
   },
   {
+    titleEn: "Higher Diploma in Web Application Development",
+    locationEn: "Seville, Spain",
+    descriptionEn: "Full-stack web development: frontend, backend, databases and deployment. Java, PHP, JavaScript, Spring Boot, Laravel, Django, MySQL and PostgreSQL.",
     id: 'daw-cesur',
     type: 'education',
     badge: 'Formación',
