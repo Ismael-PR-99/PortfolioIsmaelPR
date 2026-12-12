@@ -6,6 +6,10 @@ import Nav from '@components/Nav.astro';
 import Footer from '@components/Footer.astro';
 import Smoke from '@components/Smoke.astro';
 import SocialLinks from '@components/SocialLinks.astro';
+// Same file the @font-face in global.css points at, so the preload and the
+// stylesheet share one hashed URL: the display face starts downloading
+// with the HTML instead of after the CSS.
+import displayFont from '../assets/fonts/fraunces-soft100-latin.woff2?url';
 
 interface Props {
   lang?: Lang;
@@ -24,7 +28,9 @@ const defaultDesc =
 const resolvedTitle = title ?? defaultTitle;
 const resolvedDesc = description ?? defaultDesc;
 
-const canonical = `${SITE_URL}${Astro.url.pathname}`;
+// GitHub Pages redirects /PortfolioIsmaelPR to /PortfolioIsmaelPR/: point at the final URL.
+const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = `${SITE_URL}${pathname}`;
 // Purpose-built 1200x630 social cards, one per language.
 const ogImage = `${SITE_URL}${BASE_URL}/images/${lang === 'en' ? 'og-en' : 'og'}.png`;
 const ogImageAlt =
@@ -66,14 +72,15 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark">
+<html lang={lang} data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- iOS turns "1–2 semanas", "9:00–19:00" and the like into blue phone/date links -->
     <meta name="format-detection" content="telephone=no, date=no, address=no" />
     <meta name="description" content={resolvedDesc} />
-    <meta name="theme-color" content="#1c1410" />
+    <meta name="theme-color" content="#f6eedf" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang={lang} href={canonical} />
@@ -104,22 +111,23 @@ const jsonLd = {
     <link rel="icon" type="image/svg+xml" href={`${BASE_URL}/favicon.svg`} />
 
     <!--
-      Fonts are self-hosted (see @fontsource-variable imports in global.css),
+      Fonts are self-hosted (see the @fontsource imports in global.css),
       so there is no third-party connection to preconnect to.
-      This flag runs before first paint: reveal animations are only armed
-      when JS is confirmed alive, so a JS failure can never leave the page blank.
     -->
     <script is:inline>
       document.documentElement.classList.add('js');
-      // Theme before first paint: dark unless the visitor chose light
+      // Theme before first paint: café con leche unless the visitor chose
+      // espresso. New key: choices saved while dark was the default
+      // ('portfolio-theme') no longer apply.
       (function () {
-        var theme = 'dark';
+        var theme = 'light';
         try {
-          if (localStorage.getItem('portfolio-theme') === 'light') theme = 'light';
+          localStorage.removeItem('portfolio-theme');
+          if (localStorage.getItem('portfolio-theme-v2') === 'dark') theme = 'dark';
         } catch (e) {}
         document.documentElement.dataset.theme = theme;
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', theme === 'dark' ? '#1c1410' : '#f4f1e6');
+        if (m) m.setAttribute('content', theme === 'dark' ? '#2a1d16' : '#f6eedf');
       })();
     </script>
 
@@ -134,79 +142,13 @@ const jsonLd = {
     </a>
     <Smoke />
     <Nav lang={lang} />
-    <SocialLinks variant="rail" lang={lang} />
+    <aside aria-label={lang === 'es' ? 'Redes' : 'Profiles'}>
+      <SocialLinks variant="rail" lang={lang} />
+    </aside>
     <main id="main-content">
       <slot />
     </main>
     <Footer lang={lang} />
 
-    <script>
-      // One observer for every [data-reveal] on the page. Individual sections
-      // opt in with `style="--delay: 120ms"` to stagger within a group.
-      const reveal = (el: Element) => el.classList.add('is-visible');
-      const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
-
-      let observerReported = false;
-      const observer = new IntersectionObserver(
-        (entries) => {
-          observerReported = true;
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            const el = entry.target as HTMLElement;
-            observer.unobserve(el);
-            const delay = parseInt(el.style.getPropertyValue('--delay'), 10) || 0;
-            delay ? window.setTimeout(() => reveal(el), delay) : reveal(el);
-          }
-        },
-        { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
-      );
-
-      targets.forEach((el) => observer.observe(el));
-
-      // Section titles: wrap every word so CSS can lift it out of a mask.
-      // The heading keeps its full text for assistive tech; the spans are decoration.
-      document.querySelectorAll<HTMLElement>('.section-title:not(.contact-title)').forEach((title) => {
-        if (title.children.length > 0) return;
-        const text = (title.textContent ?? '').trim();
-        if (!text) return;
-        title.setAttribute('aria-label', text);
-        title.classList.add('is-split');
-        title.textContent = '';
-        text.split(/\s+/).forEach((word, i, all) => {
-          const outer = document.createElement('span');
-          outer.className = 'w';
-          outer.setAttribute('aria-hidden', 'true');
-          const inner = document.createElement('span');
-          inner.className = 'w-in';
-          inner.style.setProperty('--wi', String(i));
-          inner.textContent = word;
-          outer.appendChild(inner);
-          title.appendChild(outer);
-          if (i < all.length - 1) title.appendChild(document.createTextNode(' '));
-        });
-      });
-
-      // Soft light following the pointer on [data-spotlight] cards (mouse only)
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((card) => {
-          card.addEventListener(
-            'pointermove',
-            (e) => {
-              const r = card.getBoundingClientRect();
-              card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-              card.style.setProperty('--my', `${e.clientY - r.top}px`);
-            },
-            { passive: true }
-          );
-        });
-      }
-
-      // Safety net: if the observer never reports back (broken or unsupported),
-      // reveal everything after 3s instead of leaving the page blank. When it
-      // works, sections must keep waiting for their scroll-in.
-      window.setTimeout(() => {
-        if (!observerReported) targets.forEach(reveal);
-      }, 3000);
-    </script>
   </body>
 </html>

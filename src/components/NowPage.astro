@@ -30,7 +30,7 @@ const stats = es
 const blocks = es
   ? [
       {
-        kicker: '01 · Laboratorio de IA',
+        kicker: 'Laboratorio de IA',
         title: 'Entrenando modelos en los Mac mini',
         body: [
           'Entreno modelos de lenguaje pequeños (Qwen3 de 0,6B y 1,7B) para los asistentes internos de dos productos de Kentia. Fine-tuning LoRA y DPO con PyTorch, Transformers, PEFT y TRL en GPU, y con MLX directamente en Mac mini M4.',
@@ -39,7 +39,7 @@ const blocks = es
         tags: ['MLX', 'PyTorch', 'Transformers', 'PEFT', 'TRL', 'LoRA', 'DPO', 'GGUF', 'Ollama', 'llama.cpp'],
       },
       {
-        kicker: '02 · Asistentes fiables',
+        kicker: 'Asistentes fiables',
         title: 'IA que cita y no se inventa cosas',
         body: [
           'Diseño asistentes de solo lectura con herramientas (tool calling con salida JSON validada): 17 análisis de proyecto calculados por código, citas comprobadas contra la fuente, defensas frente a prompt injection y datos separados por cliente.',
@@ -48,7 +48,7 @@ const blocks = es
         tags: ['Tool calling', 'RAG híbrido', 'BM25', 'Embeddings', 'Evaluación'],
       },
       {
-        kicker: '03 · Ciberseguridad',
+        kicker: 'Ciberseguridad',
         title: 'Auditorías con ayuda de la IA',
         body: [
           'He construido una herramienta de evaluación de seguridad web/API: escáner automático, SAST con Semgrep y reglas propias, pruebas multiusuario de control de acceso, verificación manual en el navegador, clasificación CWE/CVSS e informe automático.',
@@ -59,7 +59,7 @@ const blocks = es
     ]
   : [
       {
-        kicker: '01 · AI lab',
+        kicker: 'AI lab',
         title: 'Training models on the Mac minis',
         body: [
           'I train small language models (Qwen3 0.6B and 1.7B) for the in-house assistants of two Kentia products. LoRA and DPO fine-tuning with PyTorch, Transformers, PEFT and TRL on GPU, and with MLX straight on Mac mini M4 machines.',
@@ -68,7 +68,7 @@ const blocks = es
         tags: ['MLX', 'PyTorch', 'Transformers', 'PEFT', 'TRL', 'LoRA', 'DPO', 'GGUF', 'Ollama', 'llama.cpp'],
       },
       {
-        kicker: '02 · Reliable assistants',
+        kicker: 'Reliable assistants',
         title: 'AI that cites and doesn’t make things up',
         body: [
           'I design read-only, tool-using assistants (tool calling with validated JSON output): 17 project analyses computed by code, citations checked against the source, prompt-injection defences and per-customer data separation.',
@@ -77,7 +77,7 @@ const blocks = es
         tags: ['Tool calling', 'Hybrid RAG', 'BM25', 'Embeddings', 'Evaluation'],
       },
       {
-        kicker: '03 · Cybersecurity',
+        kicker: 'Cybersecurity',
         title: 'Security audits with AI help',
         body: [
           'I built a web/API security assessment tool: automated scanner, SAST with Semgrep and custom rules, multi-user access-control tests, manual verification in the browser, CWE/CVSS classification and an automatic report.',
@@ -96,7 +96,7 @@ const next = es
   <div class="container now-hero-inner">
     <div>
       <a class="now-back" href={home}>← {es ? 'Volver al portfolio' : 'Back to portfolio'}</a>
-      <p class="section-eyebrow"><span class="section-label">{updated}</span></p>
+      <p class="now-updated">{updated}</p>
       <h1 class="now-title">{es ? 'Ahora mismo' : 'Right now'}</h1>
       <p class="now-lead">
         {es
@@ -122,7 +122,7 @@ const next = es
 <section class="now-blocks">
   <div class="container">
     {blocks.map((b) => (
-      <article class="block" data-reveal>
+      <article class="block">
         <p class="block-kicker">{b.kicker}</p>
         <h2 class="block-title">{b.title}</h2>
         <div class="block-body">
@@ -145,7 +145,8 @@ const next = es
 
 <style>
   .now-hero {
-    padding-top: calc(var(--section-padding) + 2rem);
+    padding-top: calc(var(--nav-h) + clamp(2rem, 5vw, 3.5rem));
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
   }
 
   .now-hero-inner {
@@ -156,67 +157,94 @@ const next = es
   }
 
   .now-back {
-    display: inline-block;
-    margin-bottom: 1.5rem;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-cta);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
   }
 
-  .now-back:hover { color: var(--color-accent); }
+  .now-updated {
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+  }
 
   .now-title {
-    font-family: var(--font-poster);
-    font-weight: 400;
-    font-size: clamp(3rem, 8vw, 6rem);
+    margin: 0.35rem 0 1.25rem;
+    font-size: clamp(3rem, 2rem + 5vw, 5.5rem);
+    font-weight: 900;
     line-height: 0.95;
-    text-transform: uppercase;
+    letter-spacing: -0.025em;
     color: var(--color-text);
-    margin: 0.5rem 0 1.25rem;
   }
 
   .now-lead {
     max-width: 36rem;
-    font-size: clamp(1.02rem, 1.6vw, 1.2rem);
+    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
     line-height: 1.65;
     color: var(--color-text-muted);
   }
 
-  /* Stats */
+  /* Figures: the same colour blocks as the home page */
   .now-stats { padding-block: 0 2rem; }
 
   .stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
+    gap: 0.6rem;
     list-style: none;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--color-border);
   }
 
   .stats li {
     display: grid;
-    gap: 0.4rem;
-    padding: 1.4rem 1.25rem;
-    background: var(--color-bg);
+    align-content: start;
+    gap: 0.45rem;
+    padding: 1.25rem 1.2rem 1.35rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-mustard);
+    color: #2a1a12;
+  }
+
+  .stats li:nth-child(2) { background: var(--color-caramel); }
+
+  .stats li:nth-child(3) {
+    background: var(--color-band);
+    color: var(--color-on-band);
+  }
+
+  .stats li:nth-child(4) {
+    background: var(--color-bg-sunken);
+    color: var(--color-text);
+  }
+
+  /* on espresso the sunken tone would vanish into the page */
+  :global(html[data-theme='dark']) .stats li:nth-child(4) {
+    background: #4a372b;
   }
 
   .stats strong {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    color: var(--color-accent);
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.4rem);
+    font-weight: 850;
+    line-height: 1;
+    white-space: nowrap;
   }
+
+  .stats li:nth-child(3) strong { color: var(--color-band-accent); }
 
   .stats span {
-    font-size: 0.85rem;
+    font-size: 0.9375rem;
+    font-weight: 550;
     line-height: 1.45;
-    color: var(--color-text-muted);
   }
 
-  /* Blocks */
+  /* Topics */
   .now-blocks { padding-top: 2rem; }
 
   .block {
@@ -225,24 +253,23 @@ const next = es
     grid-template-areas: 'kicker kicker' 'title body';
     column-gap: clamp(1.5rem, 5vw, 4rem);
     padding-block: clamp(2rem, 4vw, 3rem);
-    border-top: 1px solid var(--color-border);
+    border-top: 1.5px solid var(--color-border);
   }
+
+  .block:first-child { border-top: 2px solid var(--color-text); }
 
   .block-kicker {
     grid-area: kicker;
-    margin-bottom: 0.75rem;
-    font-size: 0.72rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.9375rem;
     font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
     color: var(--color-accent);
   }
 
   .block-title {
     grid-area: title;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    font-size: var(--step-3);
+    font-weight: 800;
     line-height: 1.1;
     color: var(--color-text);
   }
@@ -263,19 +290,20 @@ const next = es
   }
 
   .block-tags li {
-    padding: 0.25rem 0.65rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 99px;
-    font-size: 0.75rem;
+    padding: 0.2rem 0.65rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 550;
     color: var(--color-text);
   }
 
   .now-next {
     margin-top: 1rem;
     padding: 1.25rem 1.5rem;
-    border-left: 3px solid var(--color-accent);
-    background: var(--color-bg-card);
+    border-left: 5px solid var(--color-mustard);
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--color-bg-card);
     color: var(--color-text);
   }
 
@@ -287,8 +315,16 @@ const next = es
   }
 
   @media (max-width: 900px) {
-    .now-hero-inner { grid-template-columns: 1fr; }
+    .now-hero-inner { grid-template-columns: minmax(0, 1fr); }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .block { grid-template-columns: 1fr; grid-template-areas: 'kicker' 'title' 'body'; row-gap: 1rem; }
+    .block {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'kicker' 'title' 'body';
+      row-gap: 1rem;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .stats { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

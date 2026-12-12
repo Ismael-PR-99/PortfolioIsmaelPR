@@ -1,173 +1,160 @@
 @import 'tailwindcss';
 
-/* Self-hosted fonts — no request to Google's CDN. unicode-range means the
-   browser only downloads the latin subsets this site actually uses.
-   Display = Ragick (paid licence). Until its files are in public/fonts and
-   the @font-face below is enabled, Paytone One stands in: same heavy, rounded
-   logo feel. Poster = BOB; Black Ops One (chamfered, stencil cuts) stands in.
-   Body = Poppins. */
-@import '@fontsource/poppins/400.css';
-@import '@fontsource/poppins/500.css';
-@import '@fontsource/poppins/600.css';
-@import '@fontsource/poppins/700.css';
-@import '@fontsource/paytone-one/400.css';
+/* Self-hosted fonts (OFL), no third-party requests.
+   Display = Fraunces with SOFT pinned at 100: the free stand-in for Café Brasil
+   (Sofia Mohr, paid licence). Body = DM Sans. Code = Courier Prime.
+   Handwritten notes = Caveat. Fraunces, Courier Prime and Caveat are trimmed
+   by scripts/subset-fonts.py to keep Lighthouse CI within budget; Caveat only
+   holds the glyphs of its two phrases, so re-run the script if they change. */
+@import '@fontsource-variable/dm-sans/wght.css';
 
-/* Licensed fonts: drop the files in public/fonts and uncomment.
 @font-face {
-  font-family: 'Ragick';
-  src: url('/PortfolioIsmaelPR/fonts/ragick.woff2') format('woff2');
-  font-weight: 400 900;
+  font-family: 'Fraunces Variable';
+  font-style: normal;
   font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/fraunces-soft100-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
 @font-face {
-  font-family: 'BOB';
-  src: url('/PortfolioIsmaelPR/fonts/bob.woff2') format('woff2');
+  font-family: 'Courier Prime';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../assets/fonts/courier-prime-400-basic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../assets/fonts/caveat-600-phrases.woff2') format('woff2');
+}
+
+/* Licensed display font: drop the file in public/fonts and uncomment. The
+   --font-display stack already lists it first.
+@font-face {
+  font-family: 'Cafe Brasil';
+  src: url('/PortfolioIsmaelPR/fonts/cafe-brasil.woff2') format('woff2');
   font-display: swap;
 }
 */
 
 @theme {
-  /* Band colours: the poster strips (manifesto, tech tape, portrait offset,
-     progress bar). Matcha on milk in light, caramel on espresso in dark. */
-  --color-burgundy: #4e6f31;
-  --color-burgundy-lift: #6b8f47;
-  --color-cream: #f4f1e6;
-  --color-paper: #f4f1e6;
-  --color-forest: #26301f;
-  --color-teal: #5b7f3a;
+  /* Café con leche (light, the default) */
+  --color-bg: #f6eedf;
+  --color-bg-elevated: #fffaf2;
+  --color-bg-card: #efe3cc;
+  --color-bg-sunken: #e8d9be;
 
-  /* Surfaces (light): milk cream */
-  --color-bg: #f4f1e6;
-  --color-bg-elevated: #faf8f0;
-  --color-bg-card: #eae6d4;
-  --color-bg-sunken: #e3dec8;
+  --color-text: #2a1a12;
+  --color-text-muted: #594034;
+  --color-text-faint: #6f5546;
 
-  /* Brand (light): matcha */
-  --color-accent: #4e6f31;
-  --color-accent-dim: #6b8f47;
-  --color-accent-deep: #c9d6b0;
-  --color-cta: #4e6f31;
-  --color-cta-hover: #5f8440;
-  --color-on-accent: #f4f1e6;
-  --color-on-cta: #f4f1e6;
-  --color-second: #7a9a4f;
+  --color-border: #dccbae;
+  --color-border-strong: #8f7255;
 
-  /* Text: deep green-black, never pure black */
-  --color-text: #26301f;
-  --color-text-muted: #4f5a45;
-  --color-text-faint: #5c6552;
+  /* Text-safe accent (links, small highlights): rust, 5.9:1 on the page */
+  --color-accent: #9a3f12;
+  /* Surfaces from the Café Brasil specimen */
+  --color-cta: #e8913a;
+  --color-cta-hover: #f0a253;
+  --color-on-cta: #2a1a12;
+  --color-mustard: #f1be4b;
+  --color-caramel: #e8913a;
+  --color-cocoa: #3e2a21;
 
-  /* Lines */
-  --color-border: #dcd7c0;
-  --color-border-strong: #c7c1a5;
-  --color-border-accent: #4e6f3140;
+  --font-display: 'Cafe Brasil', 'Fraunces Variable', Georgia, serif;
+  --font-body: 'DM Sans Variable', system-ui, sans-serif;
+  --font-mono: 'Courier Prime', ui-monospace, monospace;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
 
-  /* Typography */
-  --font-display: 'Ragick', 'Paytone One', 'Poppins', system-ui, sans-serif;
-  --font-poster: var(--font-display);
+  /* Type scale. Nothing on the page goes below --step--1 (14px), apart
+     from 13px captions. */
+  --step--2: 0.8125rem;
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: clamp(1.375rem, 1.1rem + 1vw, 1.625rem);
+  --step-3: clamp(1.625rem, 1.2rem + 1.8vw, 2.125rem);
+  --step-4: clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem);
+  --step-5: clamp(2.5rem, 1.5rem + 6.8vw, 6.25rem);
+  --section-pad: clamp(4rem, 3rem + 5vw, 7.5rem);
 
-  /* One type scale */
-  --step--1: 0.8125rem;
-  --step-0: 0.9375rem;
-  --step-1: 1.125rem;
-  --step-2: clamp(1.25rem, 2vw, 1.5rem);
-  --step-3: clamp(1.4rem, 2.6vw, 2rem);
-  --step-4: clamp(1.75rem, 3.2vw, 2.5rem);
-  --section-pad: clamp(3.5rem, 8vw, 6.5rem);
-  --font-body: 'Poppins', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
-
-  /* Spacing scale */
-  --section-padding: clamp(4.5rem, 9vw, 8.5rem);
-
-  /* Radii: soft */
   --radius-sm: 0.5rem;
-  --radius-md: 0.9rem;
+  --radius-md: 0.875rem;
   --radius-lg: 1.25rem;
-  --radius-xl: 2rem;
+  --radius-xl: 1.75rem;
 
-  /* Shadows */
-  --shadow-accent: 0 8px 24px #4e6f3126;
-  --shadow-card: 0 10px 30px #26301f14;
-
-  /* Transitions */
   --transition-fast: 150ms ease;
   --transition-base: 250ms ease;
-  --transition-slow: 400ms ease;
-
-  /* Motion curve used across entrance animations */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------------------------------------------------------------
-   Theme tokens that don't need Tailwind utilities, plus the dark theme.
-   Light = Wine Red on Light Sand. Dark = Sunset Orange on Carbon Black.
-   Set on <html data-theme> by the inline script in BaseLayout before
-   first paint, so there is no flash.
+   Theme tokens without Tailwind utilities, and the dark theme.
+   <html data-theme> is set by the inline script in BaseLayout before
+   first paint: café con leche unless the visitor chose espresso.
 --------------------------------------------------------------- */
 :root {
   color-scheme: light;
-  accent-color: var(--color-accent-solid);
-  --color-accent-solid: #4e6f31;
-  --tint-blue: #e6ead6;
-  --chip-warn-bg: #f3e2b5;
-  --chip-warn-fg: #7a4a06;
-  --chip-danger-bg: #f4d6d6;
-  --chip-danger-fg: #8a1424;
-  --tag-sky: #4e6f31;
-  --tag-violet: #4f5a45;
-  --shadow-photo: 0 36px 70px -30px #26301f66;
+  accent-color: var(--color-cta);
+  /* Contrast block (Ahora, CV card, footer): cocoa on the light page */
+  --color-band: var(--color-cocoa);
+  --color-on-band: #f6eedf;
+  --color-on-band-muted: #e2cfb9;
+  --color-band-accent: var(--color-mustard);
+  --btn-outline: var(--color-text);
+  --shadow-photo: 0 30px 60px -32px #3e2a2166;
+  --grain-opacity: 0.05;
+
+  /* Older names still used by a few components */
+  --color-accent-solid: var(--color-cta);
+  --color-on-accent: var(--color-on-cta);
+  --color-second: var(--color-cta);
+  --color-border-accent: var(--color-border-strong);
+  --color-burgundy: var(--color-mustard);
+  --color-burgundy-lift: var(--color-cta);
+  --shadow-card: 0 16px 34px -24px #3e2a2159;
+  --font-poster: var(--font-display);
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
 
-  /* Coffee house: espresso surfaces, milk-foam type, caramel highlights */
-  --color-burgundy: #f3e7d7;
-  --color-burgundy-lift: #fbf3e8;
-  --color-cream: #241913;
-  --color-paper: #241913;
-  --color-forest: #f3e7d7;
-  --color-teal: #d9a066;
+  /* Espresso: lifted from near-black so surfaces and lines read */
+  --color-bg: #2a1d16;
+  --color-bg-elevated: #3a2920;
+  --color-bg-card: #33241c;
+  --color-bg-sunken: #241912;
 
-  --color-bg: #1c1410;
-  --color-bg-elevated: #271c16;
-  --color-bg-card: #231913;
-  --color-bg-sunken: #15100c;
+  --color-text: #f8eedf;
+  --color-text-muted: #e2cfb9;
+  --color-text-faint: #c7ac94;
 
-  --color-accent: #e0a96d;
-  --color-accent-dim: #ecc08f;
-  --color-accent-deep: #5a3d24;
-  --color-accent-solid: #e0a96d;
-  --color-cta: #e0a96d;
-  --color-cta-hover: #ecc08f;
-  --color-on-accent: #1c1410;
-  --color-on-cta: #1c1410;
-  --color-second: #e8c9a6;
+  --color-border: #4a372b;
+  --color-border-strong: #93765f;
 
-  --color-text: #f3e7d7;
-  --color-text-muted: #cdb9a4;
-  --color-text-faint: #9c8573;
+  --color-accent: #f1be4b;
+  --color-cta: #f0a253;
+  --color-cta-hover: #f5b678;
+  --color-on-cta: #2a1a12;
 
-  --color-border: #35271e;
-  --color-border-strong: #4a372b;
-  --color-border-accent: color-mix(in srgb, var(--color-accent) 35%, transparent);
-
-  --shadow-accent: 0 8px 24px #e0a96d26;
-  --shadow-card: 0 12px 32px #00000073;
-
-  --tint-blue: #2c2019;
-  --chip-warn-bg: #4a3712;
-  --chip-warn-fg: #f0c46b;
-  --chip-danger-bg: #4a2222;
-  --chip-danger-fg: #ff9a8f;
-  --tag-sky: #e0a96d;
-  --tag-violet: #e8c9a6;
-  --shadow-photo: 0 40px 80px -30px #000000cc;
+  /* The contrast block flips to latte on the dark page */
+  --color-band: #e9d6bb;
+  --color-on-band: #2a1a12;
+  --color-on-band-muted: #594034;
+  --color-band-accent: #9a3f12;
+  --btn-outline: var(--color-cta);
+  --shadow-photo: 0 30px 60px -30px #000000b3;
+  --shadow-card: 0 16px 34px -22px #00000099;
+  --grain-opacity: 0.07;
 }
 
 /* ---------------------------------------------------------------
-   Base reset
+   Base
 --------------------------------------------------------------- */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -175,31 +162,48 @@ html[data-theme='dark'] {
   padding: 0;
 }
 
-/* Size of the decorative cats; pairs are spaced by it (see Cat.astro) */
+/* Size of the decorative cats (see Cat.astro) */
 :root {
-  --cat-w: 120px;
+  --cat-w: 112px;
 }
 
 @media (max-width: 560px) {
   :root {
-    --cat-w: 88px;
+    --cat-w: 84px;
+  }
+}
+
+/* Fixed header height, the single source for every offset below it.
+   Wide screens: one 64px row. Up to 1080px: a 60px row plus a 44px strip of
+   section links. Phones held sideways: one 56px row, no strip. */
+:root {
+  --nav-row: 64px;
+  --nav-strip: 0px;
+  --nav-h: calc(var(--nav-row) + var(--nav-strip) + env(safe-area-inset-top, 0px));
+}
+
+@media (max-width: 1080px) {
+  :root {
+    --nav-row: 60px;
+    --nav-strip: 44px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --nav-row: 56px;
+    --nav-strip: 0px;
   }
 }
 
 html {
-  /* Fixed header: 64px bar, plus a 40px section strip below 1080px */
-  --nav-h: calc(64px + env(safe-area-inset-top, 0px));
-  /* iOS Safari ignores overflow-x on body alone: without this on html the
-     page can be dragged sideways. clip (not hidden) keeps position: sticky. */
+  /* iOS Safari ignores overflow-x on body alone; clip keeps position: sticky */
   overflow-x: hidden;
   overflow-x: clip;
-  /* Stop iOS from inflating text on its own (rotation, long lines) */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* No grey flash on tap (iOS) */
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
-  /* Keeps anchor targets clear of the fixed nav (--nav-h) */
   scroll-padding-top: calc(var(--nav-h) + 1rem);
   background-color: var(--color-bg);
   color: var(--color-text);
@@ -208,7 +212,9 @@ html {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* Paytone One / Black Ops One ship one weight: never fake a bold */
+  /* Fraunces' soft, rounded terminals: the Café Brasil feel. Fonts without
+     the axis ignore it. */
+  font-variation-settings: 'SOFT' 100;
   font-synthesis-weight: none;
 }
 
@@ -216,12 +222,28 @@ body {
   min-height: 100svh;
   overflow-x: hidden;
   overflow-x: clip;
+  font-size: var(--step-0);
 }
 
-/* Numeric data (dates, indices) should never jitter */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p, li, dd {
+  text-wrap: pretty;
+}
+
 time,
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+code, kbd, samp {
+  font-family: var(--font-mono);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -236,19 +258,17 @@ time,
 }
 
 /* ---------------------------------------------------------------
-   Layout primitives
+   Layout
 --------------------------------------------------------------- */
 .container {
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
-  /* viewport-fit=cover lets the page reach the notch in landscape on iPhone:
-     keep the content out of it */
-  padding-left: max(clamp(1rem, 5vw, 2rem), env(safe-area-inset-left));
-  padding-right: max(clamp(1rem, 5vw, 2rem), env(safe-area-inset-right));
+  /* viewport-fit=cover reaches the notch in landscape: keep content out */
+  padding-left: max(clamp(1.125rem, 5vw, 2rem), env(safe-area-inset-left));
+  padding-right: max(clamp(1.125rem, 5vw, 2rem), env(safe-area-inset-right));
 }
 
-/* All page sections sit above the constellation canvas */
 main {
   position: relative;
   z-index: 1;
@@ -257,278 +277,145 @@ main {
 section {
   position: relative;
   z-index: 1;
-  padding-block: var(--section-padding);
+  padding-block: var(--section-pad);
 }
 
-/* A hairline between sections, with a short accent glint at its centre */
-main > section:not(:first-child):not(#stack)::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(1200px, 90%);
-  height: 1px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent, var(--color-accent), transparent) center / 220px 1px no-repeat,
-    linear-gradient(90deg, transparent, var(--color-border-strong), transparent);
-}
-
-/* ---------------------------------------------------------------
-   Section header — editorial: index + rule + title, no centring
---------------------------------------------------------------- */
+/* Section header: title and a short line of context, side by side when wide */
 .section-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
   align-items: end;
   column-gap: clamp(1.5rem, 5vw, 4rem);
-  row-gap: 1rem;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
-}
-
-.section-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  margin-bottom: 1.1rem;
-}
-
-.section-index {
-  display: inline-block;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--color-accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.section-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-faint);
-  white-space: nowrap;
-}
-
-/* The hairline that runs out from the eyebrow to the edge */
-.section-eyebrow::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    var(--color-border-strong),
-    transparent
-  );
-}
-
-/* Desktop: the hairline draws itself out as its section scrolls into view */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .section-eyebrow::after {
-    transform-origin: left;
-    transition: transform 1.2s var(--ease-out-soft) 0.2s;
-  }
-
-  .js [data-reveal]:not(.is-visible) .section-eyebrow::after {
-    transform: scaleX(0);
-  }
-}
-
-/* Soft light that follows the pointer across a card (desktop only; the
-   position comes from the script in BaseLayout) */
-@media (hover: hover) and (pointer: fine) {
-  [data-spotlight] {
-    position: relative;
-    isolation: isolate;
-  }
-
-  [data-spotlight]::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(
-      380px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--color-accent) 13%, transparent),
-      transparent 65%
-    );
-    transition: opacity 500ms ease;
-  }
-
-  [data-spotlight]:hover::before {
-    opacity: 1;
-  }
+  row-gap: 0.85rem;
+  margin-bottom: clamp(2.25rem, 5vw, 3.75rem);
 }
 
 .section-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 5vw, 3.6rem);
-  font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: -0.01em;
+  font-size: var(--step-4);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--color-text);
-  text-wrap: balance;
 }
 
 .section-subtitle {
-  font-size: 0.95rem;
+  font-size: var(--step-0);
   color: var(--color-text-muted);
-  line-height: 1.65;
-  padding-bottom: 0.4rem;
+  line-height: 1.6;
+  max-width: 52ch;
 }
 
 @media (max-width: 860px) {
   .section-head {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
-  .section-subtitle {
-    padding-bottom: 0;
-    max-width: 55ch;
+}
+
+/* Highlighter stroke behind a phrase */
+.mark {
+  background: linear-gradient(
+    transparent 55%,
+    var(--color-mustard) 55%,
+    var(--color-mustard) 92%,
+    transparent 92%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+}
+
+/* On espresso a band behind cream letters washes them out: the highlight
+   becomes a solid mustard label with dark text (9.7:1) */
+html[data-theme='dark'] .mark {
+  background: var(--color-mustard);
+  color: #2a1a12;
+  padding-inline: 0.22em;
+  margin-inline: -0.22em;
+  border-radius: 0.2em;
+}
+
+/* Text links inside content: a thick caramel underline that darkens on hover */
+.link {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-cta);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-color: currentColor;
   }
 }
 
 /* ---------------------------------------------------------------
-   Scroll reveal
-   Elements are only hidden when JS is confirmed alive (html.js).
-   Without JS the content renders immediately — no blank page.
---------------------------------------------------------------- */
-.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(26px) scale(0.97);
-  filter: blur(2px);
-  transition:
-    opacity 0.65s var(--ease-out-soft),
-    transform 0.65s var(--ease-out-soft),
-    filter 0.65s var(--ease-out-soft);
-}
-
-.js [data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
-  filter: blur(0);
-}
-
-/* Touch screens (phones, tablets): no entrance motion at all. Elements
-   sliding, scaling and un-blurring while the thumb scrolls read as the page
-   jumping, and it costs iOS a repaint per element. */
-@media (hover: none) {
-  .js [data-reveal] {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
-  }
-}
-
-/* Safety net: if the observer never fires within 3s, show everything */
-@media (prefers-reduced-motion: reduce) {
-  .js [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* ---------------------------------------------------------------
-   Section titles: each word rises out of its own mask, one after the
-   other, once the section header is revealed. The words are wrapped by
-   the script in BaseLayout; the hidden state only applies where the other
-   entrance motion does (mouse devices, no reduced-motion preference).
---------------------------------------------------------------- */
-.section-title .w {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  /* room for descenders and tight line-height, so the mask never clips glyphs */
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
-}
-
-.section-title .w-in {
-  display: inline-block;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .js .section-title .w-in {
-    transform: translateY(110%);
-    transition: transform 0.9s var(--ease-out-soft);
-    transition-delay: calc(var(--wi, 0) * 70ms + 120ms);
-  }
-
-  .js .is-visible .section-title .w-in {
-    transform: none;
-  }
-}
-
-/* ---------------------------------------------------------------
-   Buttons — shared across Hero, Projects, Contact
+   Buttons
 --------------------------------------------------------------- */
 .btn {
   display: inline-flex;
-  font-family: var(--font-body);
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.7rem 1.4rem;
+  min-height: 48px;
+  padding: 0.7rem 1.35rem;
+  border: 2px solid transparent;
   border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
   text-decoration: none;
-  border: 1px solid transparent;
   cursor: pointer;
   transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast),
-    background var(--transition-fast),
+    background-color var(--transition-fast),
     border-color var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.btn svg {
+  flex: none;
+}
+
+.btn-primary {
+  background: var(--color-cta);
+  border-color: var(--btn-outline);
+  color: var(--color-on-cta);
+}
+
+.btn-secondary,
+.btn-ghost {
+  background: transparent;
+  border-color: var(--color-text);
+  color: var(--color-text);
 }
 
 @media (hover: hover) {
   .btn:hover {
     transform: translateY(-2px);
   }
-}
-
-.btn-primary {
-  background: var(--color-cta);
-  color: var(--color-on-cta);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-cta) 30%, transparent);
-}
-
-@media (hover: hover) {
   .btn-primary:hover {
     background: var(--color-cta-hover);
-    box-shadow: 0 10px 26px color-mix(in srgb, var(--color-cta) 40%, transparent);
   }
-}
-
-.btn-secondary,
-.btn-ghost {
-  background: transparent;
-  color: var(--color-text);
-  border-color: var(--color-border-strong);
-}
-
-@media (hover: hover) {
   .btn-secondary:hover,
   .btn-ghost:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--color-accent) 10%, transparent);
+    background: var(--color-text);
+    color: var(--color-bg);
   }
+}
+
+.btn:active {
+  transform: translateY(1px);
 }
 
 /* ---------------------------------------------------------------
-   Theme switch
-   Desktop uses a view transition (the ThemeToggle script animates the new
-   snapshot as a growing circle). Everything else cross-fades colours.
+   Theme switch: desktop grows the new theme out of the button (view
+   transition); everything else cross-fades colours.
 --------------------------------------------------------------- */
 html.theme-vt::view-transition-old(root),
 html.theme-vt::view-transition-new(root) {
@@ -557,7 +444,7 @@ html.theme-fade *::after {
 }
 
 /* ---------------------------------------------------------------
-   Background: one still, soft wash of the accent. Nothing behind the text.
+   Paper grain over the flat colour: the linen of a coffee sack, barely there
 --------------------------------------------------------------- */
 body::after {
   content: '';
@@ -565,153 +452,17 @@ body::after {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(45% 55% at 92% -5%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 70%),
-    radial-gradient(35% 45% at -5% 105%, color-mix(in srgb, var(--color-accent) 5%, transparent), transparent 70%);
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.1 0 0 0 0 0.07 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Taps are taps: no 300 ms double-tap-to-zoom wait on iOS */
+/* Taps are taps: no double-tap-to-zoom wait on iOS */
 a, button, summary, label, input, select {
   touch-action: manipulation;
 }
 
-
 /* ---------------------------------------------------------------
-   Scroll-driven parallax
-   Native scroll timelines, so these track the scrollbar exactly with no
-   JS and no scroll listener. Guarded: browsers without support simply
-   get the static layout, and the reveal system still handles entrances.
---------------------------------------------------------------- */
-/* Mouse/trackpad devices only: on touch browsers (iOS Safari above all) the
-   toolbar resizing the viewport mid-scroll makes view timelines jump. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    [data-parallax] {
-      animation: parallax-drift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-
-    @keyframes parallax-drift {
-      from { transform: translateY(calc(var(--parallax, 1) * var(--parallax-amp, 2.5rem))); }
-      to   { transform: translateY(calc(var(--parallax, 1) * var(--parallax-amp, 2.5rem) * -1)); }
-    }
-
-    /* Short viewports pair a tall fixed header with sections that barely
-       clear it — cap the drift so [data-parallax] elements (e.g. the
-       section-index numbers) can never travel far enough to duck under it. */
-    @media (max-width: 640px) {
-      :root { --parallax-amp: 0.9rem; }
-    }
-
-    /* Section titles resolve into focus as they enter (titles split into
-       words get the mask reveal below instead) */
-    .section-title:not(.is-split) {
-      animation: title-focus linear both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 90%;
-    }
-
-    @keyframes title-focus {
-      from {
-        opacity: 0.25;
-        filter: blur(6px);
-        transform: translateY(1.25rem);
-      }
-      to {
-        opacity: 1;
-        filter: blur(0);
-        transform: none;
-      }
-    }
-  }
-}
-
-/* ---------------------------------------------------------------
-   Scroll choreography (2026-12 redesign)
-   All native scroll timelines: they track the scrollbar exactly, cost no
-   JS and degrade to a static page where unsupported. They animate the
-   individual transform properties (translate / rotate / scale) so they
-   compose with the transforms the reveal and tilt effects already own.
---------------------------------------------------------------- */
-
-/* Reading progress: a burgundy/cream bar under the nav */
-/* Section numbers in the poster face */
-.section-index {
-  font-family: var(--font-poster);
-  font-size: 1.05rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  color: var(--color-accent);
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    /* Project screenshots land like prints dropped on a table */
-    .project-shot {
-      animation: shot-land linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 38%;
-    }
-
-    @keyframes shot-land {
-      from {
-        translate: 0 5rem;
-        rotate: -5deg;
-        scale: 0.86;
-      }
-      to {
-        translate: 0 0;
-        rotate: 0deg;
-        scale: 1;
-      }
-    }
-
-    /* Even projects tip the other way */
-    .project:nth-of-type(even) .project-shot {
-      animation-name: shot-land-alt;
-    }
-
-    @keyframes shot-land-alt {
-      from {
-        translate: 0 5rem;
-        rotate: 5deg;
-        scale: 0.86;
-      }
-      to {
-        translate: 0 0;
-        rotate: 0deg;
-        scale: 1;
-      }
-    }
-
-    /* Stack rows slide in from alternating sides */
-    .stack-row {
-      animation: row-in-left linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-
-    .stack-row:nth-child(even) {
-      animation-name: row-in-right;
-    }
-
-    @keyframes row-in-left {
-      from { translate: -8vw 0; }
-      to   { translate: 0 0; }
-    }
-
-    @keyframes row-in-right {
-      from { translate: 8vw 0; }
-      to   { translate: 0 0; }
-    }
-
-  }
-}
-
-/* ---------------------------------------------------------------
-   Cross-document view transitions (Chrome/Edge). Zero JS: the browser
-   morphs between the ES and EN pages on navigation.
+   Cross-document view transitions (Chrome/Edge): ES ⇄ EN morph, no JS
 --------------------------------------------------------------- */
 @view-transition {
   navigation: auto;
@@ -740,26 +491,27 @@ a, button, summary, label, input, select {
   position: absolute;
   top: -100%;
   left: 1rem;
-  padding: 0.5rem 1rem;
-  background: var(--color-accent-solid);
-  color: var(--color-on-accent);
-  font-weight: 600;
+  padding: 0.6rem 1rem;
+  background: var(--color-cta);
+  color: var(--color-on-cta);
+  font-weight: 650;
   border-radius: var(--radius-sm);
   text-decoration: none;
   z-index: 9999;
   transition: top var(--transition-fast);
 }
+
 .skip-link:focus {
   top: 1rem;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 ::selection {
-  background: var(--color-accent-solid);
-  color: var(--color-on-accent);
+  background: var(--color-mustard);
+  color: #2a1a12;
 }

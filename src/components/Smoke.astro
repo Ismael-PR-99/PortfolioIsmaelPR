@@ -51,9 +51,10 @@
                     fbm(p + 2.2 * q + vec2(8.3, 2.8) - vec2(0.12 * t, 0.0)));
       float f = fbm(p + 1.8 * r + rise);
 
-      // Light: matcha into milk. Dark: caramel into foam.
-      vec3 a1 = mix(vec3(0.306, 0.435, 0.192), vec3(0.878, 0.663, 0.427), u_dark);
-      vec3 a2 = mix(vec3(0.70, 0.78, 0.58),    vec3(0.953, 0.906, 0.843), u_dark);
+      // Light: roasted coffee into caramel (dark enough to read on cream).
+      // Dark: caramel into foam.
+      vec3 a1 = mix(vec3(0.549, 0.341, 0.188), vec3(0.878, 0.663, 0.427), u_dark);
+      vec3 a2 = mix(vec3(0.800, 0.620, 0.431), vec3(0.953, 0.906, 0.843), u_dark);
       vec3 col = mix(a1, a2, smoothstep(0.35, 0.8, r.y));
 
       // Soft wisps only: wide smoothstep, no hard edges
@@ -62,7 +63,7 @@
       // Thicker toward the bottom and the sides, lighter where the text sits
       float base  = mix(1.0, 0.55, uv.y);
       float sides = mix(0.65, 1.0, smoothstep(0.15, 0.55, abs(uv.x - 0.5)));
-      float strength = mix(0.36, 0.32, u_dark);
+      float strength = mix(0.42, 0.32, u_dark);
       float alpha = clamp(wisp * base * sides * strength, 0.0, 1.0);
       gl_FragColor = vec4(col * alpha, alpha);
     }

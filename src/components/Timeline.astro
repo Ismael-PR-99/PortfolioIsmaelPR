@@ -34,23 +34,12 @@ function badgeLabel(badge: string, l: Lang): string {
 
 <section id="timeline" class="timeline-section">
   <div class="container">
-    <header class="section-head" data-reveal>
-      <div>
-        <p class="section-eyebrow">
-          <span class="section-index" data-parallax style="--parallax: 1">02</span>
-          <span class="section-label">{t('timeline.label')}</span>
-        </p>
-        <h2 class="section-title">{t('timeline.title')}</h2>
-      </div>
+    <header class="section-head">
+      <h2 class="section-title">{t('timeline.title')}</h2>
       <p class="section-subtitle">{t('timeline.subtitle')}</p>
     </header>
 
-    <div
-      class="filter-tabs"
-      role="tablist"
-      aria-label={lang === 'es' ? 'Filtrar trayectoria' : 'Filter journey'}
-      data-reveal
-    >
+    <div class="filter-tabs" role="tablist" aria-label={lang === 'es' ? 'Filtrar trayectoria' : 'Filter journey'}>
       {
         filters.map((filter, i) => (
           <button
@@ -69,68 +58,53 @@ function badgeLabel(badge: string, l: Lang): string {
     </div>
 
     <div id="timeline-list" role="tabpanel">
-    <ol class="timeline-list">
-      {
-        timeline.map((item, i) => (
-          <li
-            class={`entry ${item.current ? 'is-current' : ''}`}
-            data-type={item.type}
-            data-reveal
-            style={`--delay: ${i * 70}ms`}
-          >
-            <span class="entry-node" aria-hidden="true"></span>
-
-            <!-- Rail: dates -->
-            <div class="entry-rail">
-              <time class="entry-date">
-                {lang === 'en' && item.dateStartEn ? item.dateStartEn : item.dateStart}
-                <span class="date-sep" aria-hidden="true">→</span>
-                {item.dateEnd
-                  ? lang === 'en' && item.dateEndEn
-                    ? item.dateEndEn
-                    : item.dateEnd
-                  : t('timeline.present')}
-              </time>
-              <span class={`entry-badge ${badgeClass[item.badge] ?? ''}`}>
-                {badgeLabel(item.badge, lang)}
-              </span>
-            </div>
-
-            <!-- Body -->
-            <div class="entry-body">
-              <div class="entry-heading">
-                <h3 class="entry-title">{lang === 'en' && item.titleEn ? item.titleEn : item.title}</h3>
-                {item.current && (
-                  <span class="entry-current">
-                    <span class="current-dot" aria-hidden="true" />
-                    {t('timeline.current')}
-                  </span>
-                )}
+      <ol class="timeline-list">
+        {
+          timeline.map((item) => (
+            <li class={`entry ${item.current ? 'is-current' : ''}`} data-type={item.type}>
+              <div class="entry-rail">
+                <time class="entry-date">
+                  {lang === 'en' && item.dateStartEn ? item.dateStartEn : item.dateStart}
+                  {' – '}
+                  {item.dateEnd
+                    ? lang === 'en' && item.dateEndEn
+                      ? item.dateEndEn
+                      : item.dateEnd
+                    : t('timeline.present')}
+                </time>
+                <span class={`entry-badge ${badgeClass[item.badge] ?? ''}`}>{badgeLabel(item.badge, lang)}</span>
               </div>
 
-              <p class="entry-org">
-                <span class="entry-institution">{item.institution}</span>
-                <span class="entry-dot" aria-hidden="true">·</span>
-                <span class="entry-location">{lang === 'en' && item.locationEn ? item.locationEn : item.location}</span>
-              </p>
+              <div class="entry-body">
+                <div class="entry-heading">
+                  <h3 class="entry-title">{lang === 'en' && item.titleEn ? item.titleEn : item.title}</h3>
+                  {item.current && (
+                    <span class="entry-current">
+                      <span class="current-dot" aria-hidden="true" />
+                      {t('timeline.current')}
+                    </span>
+                  )}
+                </div>
 
-              <p class="entry-desc">{lang === 'en' && item.descriptionEn ? item.descriptionEn : item.description}</p>
+                <p class="entry-org">
+                  <span class="entry-institution">{item.institution}</span>,{' '}
+                  {lang === 'en' && item.locationEn ? item.locationEn : item.location}
+                </p>
 
-              {item.tags && item.tags.length > 0 && (
-                <ul
-                  class="entry-tags"
-                  aria-label={lang === 'es' ? 'Tecnologías' : 'Technologies'}
-                >
-                  {(lang === 'en' && item.tagsEn ? item.tagsEn : item.tags).map((tag) => (
-                    <li>{tag}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+                <p class="entry-desc">{lang === 'en' && item.descriptionEn ? item.descriptionEn : item.description}</p>
+
+                {item.tags && item.tags.length > 0 && (
+                  <ul class="entry-tags" aria-label={lang === 'es' ? 'Tecnologías' : 'Technologies'}>
+                    {(lang === 'en' && item.tagsEn ? item.tagsEn : item.tags).map((tag) => (
+                      <li>{tag}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </div>
 </section>
@@ -177,170 +151,65 @@ function badgeLabel(badge: string, l: Lang): string {
 
 <style>
   /* ---------------------------------------------------------------
-     Filters — quiet text toggles, not pill buttons
+     Filters: a segmented control, every option a 44px target
   --------------------------------------------------------------- */
   .filter-tabs {
-    display: flex;
-    gap: 1.5rem;
-    margin-bottom: 2.25rem;
-    border-bottom: 1px solid var(--color-border);
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 2rem;
+    padding: 0.25rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 999px;
   }
 
   .filter-btn {
-    position: relative;
-    background: none;
+    min-height: 44px;
+    padding: 0 1.15rem;
     border: none;
-    padding: 0 0 0.75rem;
+    border-radius: 999px;
+    background: transparent;
     font: inherit;
-    font-size: 0.85rem;
-    color: var(--color-text-faint);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--color-text-muted);
     cursor: pointer;
-    transition: color var(--transition-fast);
-  }
-
-  .filter-btn::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: -1px;
-    height: 1px;
-    background: var(--color-accent);
-    scale: 0 1;
-    transition: scale var(--transition-base);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
   }
 
   @media (hover: hover) {
-    .filter-btn:hover {
+    .filter-btn:not(.active):hover {
+      background: color-mix(in srgb, var(--color-mustard) 30%, transparent);
       color: var(--color-text);
     }
   }
 
   .filter-btn.active {
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  .filter-btn.active::after {
-    scale: 1 1;
+    background: var(--color-text);
+    color: var(--color-bg);
   }
 
   /* ---------------------------------------------------------------
-     Entries — date rail + body, separated by hairlines
+     Entries: a ledger, dates on the left, the story on the right
   --------------------------------------------------------------- */
   .timeline-list {
     list-style: none;
+    border-top: 2px solid var(--color-text);
   }
 
   .entry {
     display: grid;
-    grid-template-columns: 1.1rem minmax(0, 13rem) minmax(0, 1fr);
-    column-gap: clamp(1.1rem, 4vw, 3.2rem);
-    row-gap: 0.9rem;
-    align-items: start;
-    padding-block: clamp(1.6rem, 3vw, 2.3rem);
-    padding-inline: 0.9rem;
-    margin-inline: -0.9rem;
-    border-bottom: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    transition: background var(--transition-base);
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 0.75rem 2rem;
+    padding-block: 1.75rem;
+    border-bottom: 1.5px solid var(--color-border);
   }
 
-  /* ---- Connector spine ----
-     Each entry draws its own line segment, extended into its own
-     top/bottom padding by the exact clamp() used for padding-block, so
-     consecutive segments touch and read as one continuous line. The dot
-     sits on top, hollow-centered so the line appears to pass behind it. */
-  .entry-node {
-    position: relative;
-    align-self: stretch;
-    display: flex;
-    justify-content: center;
-  }
-
-  .entry-node::before {
-    content: '';
-    position: absolute;
-    top: calc(-1 * clamp(1.6rem, 3vw, 2.3rem));
-    bottom: calc(-1 * clamp(1.6rem, 3vw, 2.3rem));
-    width: 1px;
-    background: var(--color-border);
-  }
-
-  .entry-node::after {
-    content: '';
-    position: relative;
-    top: 0.3rem;
-    width: 9px;
-    height: 9px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: var(--color-bg);
-    border: 2px solid var(--color-border-strong);
-    z-index: 1;
-    transition: border-color var(--transition-base), box-shadow var(--transition-base);
-  }
-
-  .entry:first-child .entry-node::before {
-    top: 0.75rem;
-  }
-
-  .entry:last-child .entry-node::before {
-    bottom: calc(100% - 0.75rem);
-  }
-
-  .entry.is-current .entry-node::after {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
-  }
-
-  /* The spine fills with the accent colour as each entry scrolls through,
-     and its dot lights up when the line reaches it. Native scroll timelines,
-     so it tracks the scrollbar exactly; without support the static line stays. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-      .entry-node::before {
-        background:
-          linear-gradient(var(--color-accent), var(--color-accent)) top / 100% 0% no-repeat,
-          var(--color-border);
-        animation: spine-fill linear both;
-        animation-timeline: view();
-        animation-range: entry 45% entry 100%;
-      }
-
-      .entry:not(.is-current) .entry-node::after {
-        animation: node-light linear both;
-        animation-timeline: view();
-        animation-range: entry 40% entry 60%;
-      }
-
-      @keyframes spine-fill {
-        to { background-size: 100% 100%; }
-      }
-
-      @keyframes node-light {
-        to {
-          border-color: var(--color-accent);
-          box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
-        }
-      }
-    }
-  }
-
-  @media (hover: hover) {
-    .entry:hover {
-      background: linear-gradient(
-        to right,
-        color-mix(in srgb, var(--color-accent) 4%, transparent),
-        transparent 60%
-      );
-    }
-  }
-
+  /* author display beats the hidden attribute: restore it for the filter */
   .entry[hidden] {
     display: none;
   }
 
-  /* ---- Rail ---- */
   .entry-rail {
     display: flex;
     flex-direction: column;
@@ -349,152 +218,113 @@ function badgeLabel(badge: string, l: Lang): string {
   }
 
   .entry-date {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-  }
-
-  .date-sep {
-    color: var(--color-border-strong);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--color-text);
+    white-space: nowrap;
   }
 
   .entry-badge {
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 0.2rem 0.5rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
-    color: var(--color-text-faint);
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    background: var(--color-bg-sunken);
+    color: var(--color-text);
   }
 
   .entry-badge.is-experience {
-    color: var(--color-accent);
-    border-color: var(--color-border-accent);
-    background: color-mix(in srgb, var(--color-accent) 5%, transparent);
-  }
-
-  .entry-badge.is-cert {
-    color: var(--tag-sky);
-    border-color: color-mix(in srgb, var(--tag-sky) 20%, transparent);
-    background: color-mix(in srgb, var(--tag-sky) 5%, transparent);
+    background: var(--color-caramel);
+    color: #2a1a12;
   }
 
   .entry-badge.is-education {
-    color: var(--tag-violet);
-    border-color: color-mix(in srgb, var(--tag-violet) 20%, transparent);
-    background: color-mix(in srgb, var(--tag-violet) 5%, transparent);
+    background: var(--color-mustard);
+    color: #2a1a12;
   }
 
-  /* ---- Body ---- */
+  .entry-badge.is-cert {
+    background: var(--color-band);
+    color: var(--color-on-band);
+  }
+
   .entry-heading {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.5rem 0.9rem;
-    margin-bottom: 0.35rem;
+    gap: 0.35rem 0.85rem;
   }
 
   .entry-title {
-    font-family: var(--font-display);
-    font-size: clamp(1rem, 1.8vw, 1.2rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.3;
-    color: var(--color-text);
-    text-wrap: balance;
+    font-size: var(--step-2);
+    font-weight: 750;
+    line-height: 1.2;
   }
 
   .entry-current {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
     color: var(--color-accent);
-    white-space: nowrap;
   }
 
   .current-dot {
-    width: 5px;
-    height: 5px;
+    width: 0.5rem;
+    height: 0.5rem;
     border-radius: 50%;
-    background: var(--color-accent);
-    animation: pulse-dot 2.4s ease-in-out infinite;
-  }
-
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+    background: currentColor;
   }
 
   .entry-org {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.85rem;
+    margin-top: 0.3rem;
+    font-size: 0.9375rem;
     color: var(--color-text-muted);
-    margin-bottom: 0.7rem;
   }
 
   .entry-institution {
-    font-weight: 500;
+    font-weight: 650;
     color: var(--color-text);
   }
 
-  .entry-dot,
-  .entry-location {
-    color: var(--color-text-faint);
-  }
-
   .entry-desc {
-    font-size: 0.88rem;
-    line-height: 1.7;
+    margin-top: 0.75rem;
+    max-width: 62ch;
     color: var(--color-text-muted);
-    max-width: 68ch;
+    line-height: 1.65;
   }
 
   .entry-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 0.75rem;
+    gap: 0.4rem;
+    margin-top: 1rem;
     list-style: none;
-    margin-top: 0.9rem;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--color-text-faint);
   }
 
-  .entry-tags li + li::before {
-    content: '/';
-    margin-right: 0.75rem;
-    color: var(--color-border-strong);
+  .entry-tags li {
+    padding: 0.2rem 0.65rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    color: var(--color-text-muted);
   }
 
   @media (max-width: 860px) {
-    /* The spine needs a real column to hang off of — not worth the
-       cramped math on narrow screens, so it steps aside there. */
-    .entry-node {
-      display: none;
-    }
     .entry {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 1.5rem;
     }
     .entry-rail {
       flex-direction: row;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.6rem 0.85rem;
     }
   }
 </style>

@@ -10,20 +10,14 @@ const t = useTranslations(lang);
 
 <section id="stack" class="stack-section">
   <div class="container">
-    <header class="section-head" data-reveal>
-      <div>
-        <p class="section-eyebrow">
-          <span class="section-index" data-parallax style="--parallax: 0.6">03</span>
-          <span class="section-label">{t('stack.label')}</span>
-        </p>
-        <h2 class="section-title">{t('stack.title')}</h2>
-      </div>
+    <header class="section-head">
+      <h2 class="section-title">{t('stack.title')}</h2>
       <p class="section-subtitle">{t('stack.subtitle')}</p>
     </header>
 
     <dl class="stack-list">
       {stack.map((category) => (
-        <div data-reveal>
+        <div>
           <dt>{t(('stack.' + category.id + '.title') as never)}</dt>
           <dd>{category.techs.map((tech) => <span>{tech.name}</span>)}</dd>
         </div>
@@ -33,13 +27,55 @@ const t = useTranslations(lang);
 </section>
 
 <style>
-  .stack-section { padding-block: var(--section-pad); }
-  .stack-list { display: grid; gap: 1.25rem; margin: 0; }
-  .stack-list > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; }
-  dt { font-weight: 600; color: var(--color-accent); }
-  dd { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; }
-  dd span { padding: 0.25rem 0.7rem; border: 1px solid var(--color-border-strong); border-radius: 999px; font-size: var(--step-0); }
+  .stack-list {
+    display: grid;
+    margin: 0;
+    border-top: 2px solid var(--color-text);
+  }
+
+  .stack-list > div {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 0.6rem 1.5rem;
+    align-items: baseline;
+    padding-block: 1.1rem;
+    border-bottom: 1.5px solid var(--color-border);
+  }
+
+  dt {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 750;
+    color: var(--color-text);
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  dd span {
+    padding: 0.35rem 0.85rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: var(--color-bg-elevated);
+    font-size: 0.9375rem;
+    font-weight: 550;
+    line-height: 1.4;
+  }
+
+  /* AI and security lead the list: filled chips */
+  .stack-list > div:nth-child(-n + 2) dd span {
+    border-color: transparent;
+    background: var(--color-mustard);
+    color: #2a1a12;
+  }
+
   @media (max-width: 640px) {
-    .stack-list > div { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+    .stack-list > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
