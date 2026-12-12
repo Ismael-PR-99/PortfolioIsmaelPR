@@ -11,718 +11,577 @@ const t = useTranslations(lang);
 const es = lang === 'es';
 
 const photo = `${BASE_URL}/images/ismael-retrato`;
+const srcset = (ext: string) =>
+  `${photo}-480.${ext} 480w, ${photo}-640.${ext} 640w, ${photo}.${ext} 960w`;
+// On portrait phones the photo fills the height left under the text, so its
+// width follows the viewport height (measured: about 80vh - 430px).
+const photoSizes =
+  '(max-width: 699px) and (orientation: portrait) calc(80vh - 430px), (max-height: 500px) 190px, 400px';
 
-// Real results, already published on the "now" page. Server-rendered: no JS.
+// Real results, already published on the "now" page. Each one sits on a
+// colour block from the Café Brasil specimen.
 const results = [
-  { value: '0 → 98 %', label: es ? 'aciertos del asistente en pruebas' : 'assistant accuracy in tests' },
-  { value: '83 → 98 %', label: es ? 'búsqueda RAG (top 5)' : 'RAG retrieval (top 5)' },
-  { value: '86 %', label: es ? 'falsos positivos descartados' : 'false positives dropped' },
+  { value: '0 → 98 %', label: es ? 'aciertos del asistente en pruebas' : 'assistant accuracy in tests', tone: 'mustard' },
+  { value: '83 → 98 %', label: es ? 'búsqueda RAG (top 5)' : 'RAG retrieval (top 5)', tone: 'caramel' },
+  { value: '86 %', label: es ? 'falsos positivos descartados' : 'false positives dropped', tone: 'cocoa' },
 ];
 
-// Split the name at build time so each letter can carry its own entrance delay.
+// First name on one line, surnames on the next; letters split at build time
+// so each one can carry its own entrance delay.
+const [first, ...rest] = PROFILE.name.split(' ');
 let letterIndex = 0;
-const nameWords = PROFILE.name.split(' ').map((word) =>
-  [...word].map((char) => ({ char, i: letterIndex++ }))
+const lines = [[first], rest].map((words) =>
+  words.map((word) => [...word].map((char) => ({ char, i: letterIndex++ })))
 );
 ---
 
-<section id="hero" class="hero-section">
+<section id="hero" class="hero">
   <div class="container hero-grid">
-    <!-- Left: text -->
-    <div class="hero-content">
-      <span class="availability-badge" style="--i: 0">
-        <span class="badge-dot" aria-hidden="true"></span>
-        {t('hero.badge')}
-      </span>
+    <div class="hero-first">
+      <div class="hero-intro">
+        <p class="hero-badge">
+          <span class="badge-dot" aria-hidden="true"></span>
+          {t('hero.badge')}
+        </p>
 
-      <h1 class="hero-name" style="--i: 1">
-        <span class="hero-greeting">{t('hero.greeting')}</span>
-        <span class="sr-only">{PROFILE.name}</span>
-        <span class="name-letters" aria-hidden="true">
-          {
-            nameWords.map((letters, w) => (
-              <>
-                <span class="hw" style={`--w: ${w}`} aria-hidden="true">
-                  {letters.map(({ char, i }) => (
-                    <span class="letter" style={`--l: ${i}`}>{char}</span>
-                  ))}
-                </span>
-                {w < nameWords.length - 1 && ' '}
-              </>
-            ))
-          }
-        </span>
-      </h1>
+        <h1 class="hero-name">
+          <span class="hero-greeting">{t('hero.greeting')}</span>
+          <span class="sr-only">{PROFILE.name}</span>
+          <span class="name-letters" aria-hidden="true">
+            {lines.map((words) => (
+              <span class="name-line">
+                {words.map((letters, w) => (
+                  <>
+                    <span class="name-word">
+                      {letters.map(({ char, i }) => <span class="letter" style={`--l: ${i}`}>{char}</span>)}
+                    </span>
+                    {w < words.length - 1 && ' '}
+                  </>
+                ))}
+              </span>
+            ))}
+          </span>
+        </h1>
 
-      <p class="hero-role" style="--i: 2">{t('hero.role')}</p>
+        <p class="hero-role"><span class="mark">{t('hero.role')}</span></p>
 
-      <p class="hero-bio" style="--i: 3">{t('hero.bio')}</p>
-
-
-      <div class="hero-ctas" style="--i: 5">
-        <a href="#projects" class="btn btn-primary">
-          {t('hero.cta.projects')}
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </a>
-        <a
-          href={SOCIALS.cv}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-secondary"
-          aria-label={`${t('hero.cta.cv')} (${lang === 'es' ? 'abre en nueva pestaña' : 'opens in new tab'})`}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          {t('hero.cta.cv')}
-        </a>
+        <div class="hero-ctas">
+          <a href="#projects" class="btn btn-primary">
+            {t('hero.cta.projects')}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </a>
+          <a
+            href={SOCIALS.cv}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+            aria-label={`${t('hero.cta.cv')} (${es ? 'abre en nueva pestaña' : 'opens in new tab'})`}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            {t('hero.cta.cv')}
+          </a>
+        </div>
       </div>
 
-      <ul class="hero-stats" style="--i: 6">
+      <div class="hero-photo">
+        <figure class="portrait">
+          <div class="portrait-photo">
+            <Cat pose="sleep" coat="black" theme="light" at="left: 0.75rem" />
+            <Cat pose="sleep" coat="siamese" theme="dark" at="left: 0.75rem" />
+            <span class="portrait-block" aria-hidden="true"></span>
+            <picture>
+              <source srcset={srcset('avif')} sizes={photoSizes} type="image/avif" />
+              <source srcset={srcset('webp')} sizes={photoSizes} type="image/webp" />
+              <img
+                src={`${photo}.jpg`}
+                srcset={srcset('jpg')}
+                sizes={photoSizes}
+                alt={es ? `Retrato de ${PROFILE.name}` : `Portrait of ${PROFILE.name}`}
+                width="960"
+                height="1200"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="portrait-img"
+              />
+            </picture>
+          </div>
+          <figcaption class="now-card">
+            <span class="now-label">{t('hero.now.label')}</span>
+            <span class="now-role">{t('hero.now.role')}</span>
+            <a class="now-more link" href={getNowPath(lang)}>{es ? 'Qué estoy haciendo' : 'What I’m up to'}</a>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <p class="hero-bio">{t('hero.bio')}</p>
+
+    <div class="hero-results">
+      <ul class="hero-stats" role="list">
         {results.map((r) => (
-          <li>
+          <li class={`stat is-${r.tone}`}>
             <span class="stat-num">{r.value}</span>
             <span class="stat-label">{r.label}</span>
           </li>
         ))}
       </ul>
     </div>
-
-    <!-- Right: portrait -->
-    <div class="hero-visual" style="--i: 3">
-      <figure class="portrait">
-        <Cat pose="sleep" coat="black" theme="light" at="left: 0.5rem" />
-        <Cat pose="sleep" coat="siamese" theme="dark" at="left: 0.5rem" />
-        <span class="portrait-frame" aria-hidden="true"></span>
-
-        <picture>
-          <source srcset={`${photo}.avif`} type="image/avif" />
-          <source srcset={`${photo}.webp`} type="image/webp" />
-          <img
-            src={`${photo}.jpg`}
-            alt={`Retrato de ${PROFILE.name}`}
-            width="440"
-            height="540"
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            class="portrait-img"
-          />
-        </picture>
-
-        <figcaption class="now-card">
-          <span class="now-label">
-            <span class="now-dot" aria-hidden="true"></span>
-            {t('hero.now.label')}
-          </span>
-          <span class="now-role">{t('hero.now.role')}</span>
-          <a class="now-more" href={getNowPath(lang)}>{lang === 'es' ? 'Qué estoy haciendo' : 'What I’m up to'} <span aria-hidden="true">→</span></a>
-        </figcaption>
-      </figure>
-
-    </div>
   </div>
 </section>
 
 <style>
   /* ---------------------------------------------------------------
-     Entrance is pure CSS: no JS means no blank hero, ever.
-     Each child sets --i to place itself in the stagger.
+     One orchestrated moment: on load the copy rises in a short stagger
+     and the name's letters land one after another. Pure CSS, so there is
+     never a blank hero without JS.
   --------------------------------------------------------------- */
   @keyframes hero-rise {
-    from {
-      opacity: 0;
-      transform: translateY(22px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  .hero-content > *,
-  .hero-visual {
-    animation: hero-rise 0.7s var(--ease-out-soft) both;
-    animation-delay: calc(var(--i, 0) * 90ms);
-  }
-
-  /* The h1 itself doesn't rise — its letters do, one at a time */
-  .hero-name {
-    animation: none;
-  }
-
-  .hero-greeting {
-    animation: hero-rise 0.7s var(--ease-out-soft) 90ms both;
-  }
-
-  .name-letters {
-    display: inline-block;
-    position: relative;
-  }
-
-  .letter {
-    display: inline-block;
-    animation: letter-in 0.7s var(--ease-out-soft) both;
-    animation-delay: calc(220ms + var(--l) * 38ms);
-  }
-
-  /* After the entrance, a slow colour wave runs along the name */
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .letter {
-      animation:
-        letter-in 0.7s var(--ease-out-soft) both,
-        letter-wave 7s ease-in-out infinite;
-      animation-delay: calc(220ms + var(--l) * 38ms), calc(2.2s + var(--l) * 140ms);
-    }
-  }
-
-  @keyframes letter-wave {
-    0%, 22%, 100% { color: var(--word-color, var(--color-text)); }
-    10% { color: var(--color-second); }
-  }
-
-  /* Poster name: one word per line, three voices — solid, burgundy, outline */
-  .hw {
-    display: inline-block;
-    white-space: nowrap;
-    --word-color: var(--color-text);
-    color: var(--word-color);
-  }
-
-  .hw:nth-of-type(2) {
-    --word-color: var(--color-accent);
-  }
-
-  .hw:nth-of-type(3) .letter {
-    color: transparent;
-    -webkit-text-stroke: 0.03em var(--color-text);
-    animation-name: letter-in;
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
   }
 
   @keyframes letter-in {
-    from {
-      opacity: 0;
-      transform: translateY(0.55em) rotate(6deg);
-      filter: blur(6px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-      filter: blur(0);
-    }
+    from { opacity: 0; transform: translateY(0.4em); }
+    to { opacity: 1; transform: none; }
   }
 
-  /* A single light sweep across the name once the letters have landed */
-  .name-letters::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      100deg,
-      transparent 35%,
-      #ffffff40 50%,
-      transparent 65%
-    );
-    background-size: 250% 100%;
-    mix-blend-mode: overlay;
-    animation: name-shine 1.5s ease-out 1.5s 1 both;
+  .hero-badge,
+  .hero-greeting,
+  .hero-role,
+  .hero-ctas,
+  .hero-photo,
+  .hero-bio,
+  .hero-results {
+    animation: hero-rise 0.7s var(--ease-out-soft) both;
   }
 
-  @keyframes name-shine {
-    from { background-position: 180% 0; opacity: 1; }
-    to   { background-position: -80% 0; opacity: 0; }
+  .hero-greeting { animation-delay: 60ms; }
+  .hero-role { animation-delay: 420ms; }
+  .hero-ctas { animation-delay: 500ms; }
+  .hero-photo { animation-delay: 160ms; }
+  .hero-bio { animation-delay: 580ms; }
+  .hero-results { animation-delay: 640ms; }
+
+  .letter {
+    display: inline-block;
+    animation: letter-in 0.6s var(--ease-out-soft) both;
+    animation-delay: calc(120ms + var(--l) * 30ms);
   }
 
-  .hero-section {
+  /* ---------------------------------------------------------------
+     Layout. The section is at least one screen tall; its top padding is
+     the real header height (--nav-h, set in global.css) plus air.
+  --------------------------------------------------------------- */
+  .hero {
+    --hero-top: clamp(1rem, 4svh, 3rem);
     min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-block: calc(var(--nav-h) + 3rem) 3rem;
+    display: grid;
+    align-content: center;
+    padding-block: calc(var(--nav-h) + var(--hero-top)) clamp(2.5rem, 6svh, 4rem);
   }
 
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    align-items: center;
-    gap: clamp(2rem, 6vw, 5rem);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
   }
 
-  /* ---- Left column ---- */
-  .hero-content {
+  .hero-intro {
+    container: intro / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
+    align-items: flex-start;
+    gap: 1rem;
   }
 
-  .availability-badge {
+  .hero-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.3rem 0.85rem;
-    border: 1px solid var(--color-border-accent);
+    gap: 0.55rem;
+    padding: 0.35rem 0.85rem;
+    border: 1.5px solid var(--color-border-strong);
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: var(--step--1);
     font-weight: 600;
-    color: var(--color-accent);
-    width: fit-content;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--color-text-muted);
   }
 
   .badge-dot {
-    width: 6px;
-    height: 6px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background: var(--color-accent);
-    animation: pulse-dot 2.4s ease-in-out infinite;
+    background: var(--color-cta);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-cta) 30%, transparent);
   }
 
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.35; transform: scale(0.6); }
-  }
-
+  /* Capped by the column width (16cqi keeps "Piña Ramos" on one line) and
+     by the screen height, so short screens keep room for the photo. */
   .hero-name {
-    font-family: var(--font-poster);
-    font-size: clamp(3rem, 7.4vw, 6.4rem);
-    font-weight: 400;
-    line-height: 0.9;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
+    font-size: min(var(--step-5), 11.5svh, 16cqi);
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
   }
 
   .hero-greeting {
     display: block;
-    text-transform: none;
-    font-family: var(--font-body);
-    font-size: clamp(0.95rem, 1.6vw, 1.1rem);
-    font-weight: 400;
-    color: var(--color-text-faint);
+    width: fit-content;
+    margin-bottom: 0.2em;
+    font-family: var(--font-hand);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem);
+    font-weight: 600;
+    line-height: 1;
     letter-spacing: 0;
-    margin-bottom: 0.4rem;
+    color: var(--color-accent);
+    rotate: -3deg;
+    transform-origin: left bottom;
+  }
+
+  .name-line {
+    display: block;
+  }
+
+  .name-word {
+    display: inline-block;
+    white-space: nowrap;
   }
 
   .hero-role {
     font-family: var(--font-display);
-    font-size: clamp(1.05rem, 2.2vw, 1.45rem);
-    font-weight: 500;
-    color: var(--color-text-muted);
-    letter-spacing: -0.015em;
-  }
-
-  .role-accent {
-    color: var(--color-accent);
-  }
-
-  .role-accent.is-typing::after {
-    content: '';
-    display: inline-block;
-    width: 2px;
-    height: 1em;
-    margin-left: 3px;
-    vertical-align: -0.12em;
-    background: currentColor;
-    animation: caret-blink 1s steps(1) infinite;
-  }
-
-  @keyframes caret-blink {
-    50% { opacity: 0; }
-  }
-
-  .hero-bio {
-    font-size: clamp(0.9rem, 1.4vw, 0.98rem);
-    color: var(--color-text-muted);
-    line-height: 1.75;
-    max-width: 52ch;
-  }
-
-  /* Chips — hairline separators instead of boxes, less "tag soup" */
-  .hero-chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.55rem 1rem;
-    list-style: none;
-    font-size: 0.8rem;
-    color: var(--color-text-faint);
-  }
-
-  .chip + .chip {
-    padding-left: 1rem;
-    border-left: 1px solid var(--color-border);
+    font-size: var(--step-3);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-text);
   }
 
   .hero-ctas {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.7rem;
-    margin-top: 0.4rem;
+    gap: 0.75rem;
+    margin-top: 0.35rem;
+  }
+
+  .hero-bio {
+    max-width: 56ch;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  /* Results: three colour blocks side by side, or three rows when their
+     column is narrow. Figures scale with their block (cqi), so they never
+     overflow whatever the screen. */
+  .hero-results {
+    container: results / inline-size;
   }
 
   .hero-stats {
-    display: flex;
-    gap: clamp(1.4rem, 4vw, 2.2rem);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
     list-style: none;
-    margin-top: 0.6rem;
-    padding-top: 1.2rem;
-    border-top: 1px solid var(--color-border);
   }
 
-  .hero-stats li {
+  .stat {
+    container: stat / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem 1.05rem;
+    border-radius: var(--radius-lg);
+    color: #2a1a12;
   }
+
+  .stat.is-mustard { background: var(--color-mustard); }
+  .stat.is-caramel { background: var(--color-caramel); }
+  .stat.is-cocoa { background: var(--color-band); color: var(--color-on-band); }
 
   .stat-num {
-    font-family: var(--font-mono);
-    font-size: clamp(1.5rem, 3vw, 1.9rem);
-    font-weight: 700;
-    color: var(--color-accent);
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-display);
+    font-size: min(2.1rem, 18cqi);
+    font-weight: 850;
     line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
+
+  .stat.is-cocoa .stat-num { color: var(--color-band-accent); }
 
   .stat-label {
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-text-faint);
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.35;
   }
 
-  /* ---- Right column: portrait ---- */
-  .hero-visual {
+  @container results (max-width: 33rem) {
+    .hero-stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stat {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.9rem;
+      padding-block: 0.85rem;
+    }
+    .stat-num {
+      flex: none;
+      min-width: 5.4em;
+      font-size: min(2.1rem, 9.5cqi);
+    }
+  }
+
+  /* ---- Portrait ---- */
+  .hero-photo {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.4rem;
+    justify-content: center;
+    /* room above the photo for the cat asleep on its top edge */
+    padding-top: calc(var(--cat-w) * 0.62);
   }
 
   .portrait {
     position: relative;
-    width: min(100%, 340px);
+    width: min(100%, 25rem);
+    margin: 0;
+  }
+
+  .portrait-photo {
+    position: relative;
     aspect-ratio: 4 / 5;
     isolation: isolate;
   }
 
-  /* Zero-height floor the cats rest on, a cat's height below the tech row */
-  .cat-spot {
-    position: relative;
-    width: min(100%, 340px);
-    height: 0;
-    margin-top: -1.4rem;
-  }
-
-  /* Only the dark theme's bed lives here; the light cat sleeps on the photo */
-  :global(html[data-theme='dark']) .cat-spot {
-    margin-top: calc(var(--cat-w, 120px) * 0.7 - 0.6rem);
-  }
-
-  /* Offset accent frame — the graphic idea, no spinning rings */
-  .portrait-frame {
+  /* The mustard block behind the photo, shifted like a misregistered print */
+  .portrait-block {
     position: absolute;
     inset: 0;
-    translate: 16px 16px;
-    background: var(--color-burgundy);
+    translate: 14px 14px;
     border-radius: var(--radius-xl);
+    background: var(--color-mustard);
     z-index: -1;
   }
 
+  .portrait picture {
+    display: block;
+    height: 100%;
+  }
+
   .portrait-img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 18%;
+    object-position: 50% 30%;
+    border: 2px solid var(--color-text);
     border-radius: var(--radius-xl);
-    border: 1px solid var(--color-border-strong);
-    background: var(--color-bg-elevated);
-    display: block;
-    filter: saturate(0.92) contrast(1.04);
+    background: var(--color-bg-card);
+    box-shadow: var(--shadow-photo);
   }
 
-  /* "Now" card overlapping the bottom-left corner */
+  /* "Now" card hanging from the bottom-left corner of the photo, over the
+     shirt only: it never covers the face (wide screens only) */
   .now-card {
-    position: absolute;
-    left: -0.75rem;
-    bottom: 1.4rem;
-    display: flex;
+    position: relative;
+    z-index: 2;
+    margin: -1.5rem 0 0 -1rem;
+    width: fit-content;
+    display: none;
     flex-direction: column;
     gap: 0.15rem;
-    padding: 0.6rem 0.9rem;
-    background: color-mix(in srgb, var(--color-bg-elevated) 88%, transparent);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--color-border-strong);
+    max-width: 16rem;
+    padding: 0.75rem 1rem 0.85rem;
+    border: 2px solid var(--color-text);
     border-radius: var(--radius-md);
+    background: var(--color-bg-elevated);
     box-shadow: var(--shadow-card);
-    max-width: 15rem;
   }
 
   .now-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.62rem;
+    font-size: var(--step--1);
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-text-faint);
-  }
-
-  .now-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    box-shadow: 0 0 8px var(--color-accent);
+    color: var(--color-accent);
   }
 
   .now-role {
-    font-size: 0.83rem;
+    font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--color-text);
     line-height: 1.35;
+    color: var(--color-text);
   }
 
   .now-more {
     display: inline-flex;
-    gap: 0.3rem;
-    margin-top: 0.35rem;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--color-accent);
-    text-decoration: none;
-    pointer-events: auto;
-  }
-
-  .now-more:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  /* Tech marks under the portrait — quiet, typographic */
-  .frame-tech {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem 0.9rem;
-    list-style: none;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-faint);
-  }
-
-  .frame-tech li + li::before {
-    content: '/';
-    margin-right: 0.9rem;
-    color: var(--color-border-strong);
-  }
-
-  /* ---- Scroll cue ---- */
-  .scroll-cue {
-    display: flex;
     align-items: center;
-    gap: 0.65rem;
-    align-self: center;
-    margin-top: 3rem;
-    text-decoration: none;
-    color: var(--color-text-faint);
-    font-size: 0.7rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    transition: color var(--transition-fast);
-  }
-
-  @media (hover: hover) {
-    .scroll-cue:hover {
-      color: var(--color-accent);
-    }
-  }
-
-  .scroll-cue-line {
-    width: 40px;
-    height: 1px;
-    background: var(--color-border-strong);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .scroll-cue-line::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--color-accent);
-    animation: cue-sweep 2.2s ease-in-out infinite;
-  }
-
-  @keyframes cue-sweep {
-    0% { transform: translateX(-100%); }
-    60%, 100% { transform: translateX(100%); }
+    min-height: 32px;
+    margin-top: 0.15rem;
+    font-size: 0.9375rem;
   }
 
   /* ---------------------------------------------------------------
-     Scrolling away from the hero (mouse devices, native scroll
-     timelines): the name's words slide apart, the portrait tilts back
-     and the copy fades. No JS, no scroll listener; browsers without
-     scroll timelines keep the static hero.
+     Phones held upright: badge, name, role, buttons and photo fill exactly
+     the first screen. The photo takes whatever height is left (the 1fr
+     row), so longer copy or a shorter phone just gives it less room.
+     It is absolutely positioned inside its cell: a percentage height
+     would not resolve against an fr row of a min-height grid, and the
+     photo would fall back to its width (and spill below the screen).
   --------------------------------------------------------------- */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-      .hero-section {
-        view-timeline-name: --hero;
-      }
-
-      .hw {
-        animation: hero-word-drift linear both;
-        animation-timeline: --hero;
-        animation-range: exit 0% exit 85%;
-      }
-
-      .portrait {
-        animation: hero-portrait-away linear both;
-        animation-timeline: --hero;
-        animation-range: exit 0% exit 90%;
-      }
-
-      /* keeps the entrance (hero-rise) and adds the scroll-out on top */
-      .hero-bio,
-      .hero-chips,
-      .hero-stats {
-        animation:
-          hero-rise 0.7s var(--ease-out-soft) both,
-          hero-fade-away linear both;
-        animation-delay: calc(var(--i, 0) * 90ms), 0s;
-        animation-timeline: auto, --hero;
-        animation-range: normal, exit 0% exit 60%;
-      }
+  @media (max-width: 699px) and (orientation: portrait) {
+    .hero {
+      align-content: start;
     }
-  }
-
-  @keyframes hero-word-drift {
-    to {
-      transform: translateX(calc((var(--w) - 1) * 18vw + 6vw));
-      opacity: 0.15;
+    .hero-first {
+      display: grid;
+      --photo-top: calc(var(--cat-w) * 0.62);
+      --photo-bottom: 14px;
+      grid-template-rows: auto minmax(calc(10rem + var(--photo-top) + var(--photo-bottom)), 1fr);
+      gap: 0.25rem;
+      min-height: calc(100svh - var(--nav-h) - var(--hero-top) - 1rem);
     }
-  }
-
-  @keyframes hero-portrait-away {
-    to {
-      transform: translateY(-6%) rotate(-6deg) scale(0.86);
-      opacity: 0.4;
+    .hero-intro {
+      gap: 0.8rem;
     }
-  }
-
-  @keyframes hero-fade-away {
-    to {
-      opacity: 0;
-      transform: translateY(-2rem);
+    .hero-ctas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      gap: 0.6rem;
     }
-  }
-
-  /* ---- Responsive ---- */
-  @media (max-width: 900px) {
-    .hero-grid {
-      grid-template-columns: 1fr;
-      justify-items: center;
-      text-align: left;
+    .hero-ctas .btn {
+      padding-inline: 0.6rem;
+      white-space: nowrap;
     }
-
-    .hero-visual {
-      order: -1;
+    .hero-photo {
+      position: relative;
+      min-height: 0;
+      padding: 0;
     }
-
-    /* Shift left by half the frame offset so photo + frame sit centred */
     .portrait {
-      width: min(100%, 260px);
-      translate: -6px 0;
+      position: absolute;
+      top: var(--photo-top);
+      bottom: var(--photo-bottom);
+      left: 50%;
+      translate: -50% 0;
+      width: auto;
+      max-width: calc(100% - 14px);
+      height: auto;
+      aspect-ratio: 4 / 5;
     }
-
-    .portrait-frame {
-      translate: 12px 12px;
+    .portrait-photo {
+      height: 100%;
+      aspect-ratio: auto;
     }
-
+    .portrait-block {
+      translate: 10px 10px;
+    }
     .hero-bio {
-      max-width: 100%;
+      margin-top: 1.25rem;
     }
   }
 
-  /* Phone: the card spans the bottom of the photo, centred, instead of
-     hanging off the left corner */
-  @media (max-width: 520px) {
-    .now-card {
-      left: 0.6rem;
-      right: 0.6rem;
-      bottom: 0.7rem;
-      max-width: none;
-      align-items: center;
-      text-align: center;
+  /* Short phones (SE): the role takes one line, and on the smallest ones the
+     badge gives its room to the photo */
+  @media (max-width: 699px) and (orientation: portrait) and (max-height: 700px) {
+    .hero-role {
+      font-size: var(--step-1);
     }
   }
 
-  .hero-role { font-size: var(--step-3); }
-  .hero-name .name-letters { font-size: 0.72em; }
-  .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .hero-stats .stat-num { display: block; white-space: nowrap; font-size: var(--step-2); }
-  .hero-stats .stat-label { display: block; text-transform: none; letter-spacing: 0; font-size: var(--step--1); color: var(--color-text-muted); }
-  @media (max-width: 1080px) {
-    .hero-section { padding-top: calc(105px + 1rem); }
-  }
-  .hero-stats .stat-num { font-family: var(--font-display); font-weight: 400; }
-
-  /* Phones held upright: name, role, buttons and photo fill exactly the first
-     screen, whatever its height. The photo takes the space that is left. */
-  @media (max-width: 700px) and (orientation: portrait) {
-    .hero-section { min-height: 100svh; justify-content: flex-start; padding-top: calc(105px + env(safe-area-inset-top, 0px) + 0.75rem); padding-bottom: 2rem; }
-    .hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-    .hero-content { display: contents; }
-    .availability-badge { order: 1; align-self: flex-start; margin: 0 0 0.5rem; }
-    .hero-name { order: 2; margin: 0; }
-    .hero-greeting { display: none; }
-    .hero-name .name-letters { font-size: 0.95em; }
-    .hero-role { order: 3; margin: 0.5rem 0 0; font-size: 1.25rem; }
-    .hero-ctas { order: 4; margin: 0.9rem 0 0; flex-wrap: nowrap; gap: 0.6rem; }
-    .hero-ctas .btn { flex: 1; justify-content: center; padding-inline: 0.75rem; white-space: nowrap; }
-    .hero-visual {
-      --ph: clamp(150px, calc(100svh - 410px - env(safe-area-inset-top, 0px)), 460px);
-      order: 5; margin: 3.75rem 0 0; display: flex; justify-content: center;
+  @media (max-width: 699px) and (orientation: portrait) and (max-height: 640px) {
+    .hero-badge {
+      display: none;
     }
-    .portrait { width: auto; max-width: 100%; height: var(--ph); aspect-ratio: 4 / 5; margin: 0; }
-    .portrait picture { display: block; height: 100%; }
-    .portrait-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
-    .now-card { display: none; }
-    .hero-bio { order: 6; margin: 2.5rem 0 0; }
-    .hero-stats { order: 7; margin-top: 1.5rem; }
   }
-  @media (max-width: 700px) and (orientation: portrait) and (max-height: 600px) {
-    .availability-badge { display: none; }
-    .hero-visual { margin-top: 3.25rem; --ph: clamp(120px, calc(100svh - 414px), 300px); }
+
+  @media (max-width: 359px) {
+    .hero-ctas .btn {
+      font-size: 0.9375rem;
+      gap: 0.35rem;
+    }
+    .hero-ctas .btn svg {
+      display: none;
+    }
   }
-  @media (max-width: 340px) {
-    .hero-ctas .btn { font-size: 0.8125rem; padding-inline: 0.5rem; gap: 0.3rem; }
-  }
-  /* Phones held sideways: text on the left, photo on the right, one screen */
+
+  /* ---------------------------------------------------------------
+     Phones held sideways: copy on the left, photo on the right, one screen.
+  --------------------------------------------------------------- */
   @media (orientation: landscape) and (max-height: 500px) {
-    .hero-section { min-height: 100svh; justify-content: flex-start; padding-top: calc(105px + 0.5rem); padding-bottom: 1rem; }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1.5rem; }
-    .hero-content { display: flex; flex-direction: column; grid-column: 1; grid-row: 1; }
-    .availability-badge, .hero-greeting, .now-card { display: none; }
-    .hero-name { margin: 0; }
-    .hero-name .name-letters { font-size: 0.7em; }
-    .hero-role { margin: 0.4rem 0 0; font-size: 1.1rem; }
-    .hero-ctas { order: 1; margin: 0.6rem 0 0; }
-    .hero-bio { order: 2; margin-top: 2rem; }
-    .hero-stats { order: 3; }
-    .hero-visual { grid-column: 2; grid-row: 1; order: 0; margin: 3rem 1rem 0 0; }
-    .portrait { width: auto; height: clamp(140px, calc(100svh - 190px), 320px); aspect-ratio: 4 / 5; margin: 0; }
-    .portrait picture { display: block; height: 100%; }
-    .portrait-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+    .hero {
+      --hero-top: 0.75rem;
+      align-content: start;
+    }
+    .hero-first {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: stretch;
+      gap: 1.5rem;
+      height: calc(100svh - var(--nav-h) - var(--hero-top) - 0.75rem);
+      min-height: 15rem;
+    }
+    .hero-intro {
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    .hero-badge {
+      display: none;
+    }
+    .hero-name {
+      font-size: min(var(--step-5), 15svh, 16cqi);
+    }
+    .hero-role {
+      font-size: var(--step-2);
+    }
+    .hero-photo {
+      min-height: 0;
+      padding-bottom: 12px;
+      padding-right: 12px;
+    }
+    .portrait {
+      width: auto;
+      height: 100%;
+      aspect-ratio: 4 / 5;
+    }
+    .portrait-photo {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    .portrait-block {
+      translate: 10px 10px;
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     Tablets and up: two columns. Copy, bio and results on the left, the
+     portrait on the right.
+  --------------------------------------------------------------- */
+  @media (min-width: 700px) and (min-height: 501px), (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      grid-template-areas:
+        'intro photo'
+        'bio photo'
+        'stats photo';
+      grid-template-rows: auto auto 1fr;
+      column-gap: clamp(2rem, 5vw, 4.5rem);
+      row-gap: 1.5rem;
+      align-items: start;
+    }
+    .hero-first {
+      display: contents;
+    }
+    .hero-intro { grid-area: intro; }
+    .hero-photo { grid-area: photo; align-self: center; }
+    .portrait {
+      width: min(100%, 25rem, calc((100svh - var(--nav-h) - 13rem) * 0.8));
+    }
+    .hero-bio { grid-area: bio; }
+    .hero-results { grid-area: stats; }
+    .now-card { display: flex; }
   }
 </style>

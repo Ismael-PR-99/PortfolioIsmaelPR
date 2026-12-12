@@ -33,6 +33,10 @@ export const ui = {
     'stack.title': 'Mi stack técnico',
     'stack.subtitle':
       'Herramientas y frameworks con los que trabajo en proyectos reales.',
+    'stack.ai.title': 'IA',
+    'stack.ai.desc': 'Modelos de lenguaje en local, ajuste fino y asistentes con fuentes',
+    'stack.security.title': 'Seguridad',
+    'stack.security.desc': 'Evaluación de seguridad de webs y APIs',
     'stack.backend.title': 'Backend',
     'stack.backend.desc': 'Lógica de negocio, APIs y arquitectura del servidor',
     'stack.frontend.title': 'Frontend',
@@ -88,7 +92,7 @@ export const ui = {
     'contact.github.desc': 'Código y proyectos',
     'contact.instagram.desc': 'Día a día',
     'contact.cv.divider': 'o descarga mi CV',
-    'contact.cv.btn': 'Descargar CV — PDF',
+    'contact.cv.btn': 'Descargar CV (PDF)',
 
     // Footer
     'footer.built': 'Hecho con',
@@ -120,6 +124,10 @@ export const ui = {
     'stack.label': 'Technologies',
     'stack.title': 'My tech stack',
     'stack.subtitle': 'Tools and frameworks I use in real projects.',
+    'stack.ai.title': 'AI',
+    'stack.ai.desc': 'Local language models, fine-tuning and assistants that cite sources',
+    'stack.security.title': 'Security',
+    'stack.security.desc': 'Security assessment of websites and APIs',
     'stack.backend.title': 'Backend',
     'stack.backend.desc': 'Business logic, APIs and server architecture',
     'stack.frontend.title': 'Frontend',
@@ -175,7 +183,7 @@ export const ui = {
     'contact.github.desc': 'Code and projects',
     'contact.instagram.desc': 'Day to day',
     'contact.cv.divider': 'or download my CV',
-    'contact.cv.btn': 'Download CV — PDF',
+    'contact.cv.btn': 'Download CV (PDF)',
 
     // Footer
     'footer.built': 'Built with',

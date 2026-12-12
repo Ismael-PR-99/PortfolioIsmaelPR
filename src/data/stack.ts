@@ -7,11 +7,36 @@ export interface StackCategory {
   id: string;
   title: string;
   description: string;
-  icon: 'backend' | 'frontend' | 'database' | 'tools';
+  icon: 'ai' | 'security' | 'backend' | 'frontend' | 'database' | 'tools';
   techs: TechItem[];
 }
 
 export const stack: StackCategory[] = [
+  {
+    id: 'ai',
+    title: 'IA',
+    description: 'Modelos de lenguaje en local, ajuste fino y asistentes con fuentes',
+    icon: 'ai',
+    techs: [
+      { name: 'MLX', level: 'primary' },
+      { name: 'LoRA y DPO', level: 'primary' },
+      { name: 'Qwen3', level: 'primary' },
+      { name: 'Ollama', level: 'primary' },
+      { name: 'RAG híbrido', level: 'primary' },
+    ],
+  },
+  {
+    id: 'security',
+    title: 'Seguridad',
+    description: 'Evaluación de seguridad de webs y APIs',
+    icon: 'security',
+    techs: [
+      { name: 'OWASP', level: 'primary' },
+      { name: 'STRIDE', level: 'primary' },
+      { name: 'Chrome DevTools', level: 'primary' },
+      { name: 'Playwright', level: 'secondary' },
+    ],
+  },
   {
     id: 'backend',
     title: 'Backend',
@@ -21,6 +46,7 @@ export const stack: StackCategory[] = [
       { name: 'Java', level: 'primary' },
       { name: 'PHP', level: 'primary' },
       { name: 'Python', level: 'primary' },
+      { name: 'FastAPI', level: 'primary' },
       { name: 'Laravel', level: 'primary' },
       { name: 'Spring Boot', level: 'primary' },
       { name: 'Django', level: 'primary' },

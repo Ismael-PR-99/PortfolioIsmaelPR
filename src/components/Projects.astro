@@ -1,13 +1,14 @@
 ---
-// Three case studies drawn as flow diagrams (no private screenshots), then the
-// public work as a grid of real screenshots. No client script: details/summary.
+// Four case studies, each with an illustrative mock-up (made-up data, no
+// private screenshots) on a colour block, then the public work as a grid of
+// real screenshots. No client script: details/summary.
 import projects from '@data/projects.json';
 import { BASE_URL, SOCIALS } from '@config/site';
 import { type Lang } from '@i18n/ui';
 import { useTranslations } from '@i18n/utils';
 
 interface Props { lang?: Lang; id?: string; index?: string; }
-const { lang = 'es', id = 'projects', index = '01' } = Astro.props;
+const { lang = 'es', id = 'projects' } = Astro.props;
 const t = useTranslations(lang);
 const es = lang === 'es';
 
@@ -41,6 +42,7 @@ const L = (a: string, b: string) => (es ? a : b);
 const cases = [
   {
     demo: 'chat',
+    tone: 'mustard',
     title: L('Asistente de IA privado para ingeniería', 'Private AI assistant for engineering'),
     problem: L(
       'Consultar requisitos, pruebas y riesgos de un proyecto sin enviar los datos fuera.',
@@ -58,6 +60,7 @@ const cases = [
   },
   {
     demo: 'findings',
+    tone: 'caramel',
     title: L('Evaluación de seguridad de webs y APIs', 'Web and API security assessment'),
     problem: L(
       'Los escáneres automáticos generan mucho ruido y poco contexto.',
@@ -75,6 +78,7 @@ const cases = [
   },
   {
     demo: 'diff',
+    tone: 'band',
     title: 'KENTIA Calibration Manager',
     problem: L(
       'Gestionar releases de software y datasets de calibración de ECUs sin perder la trazabilidad.',
@@ -92,6 +96,7 @@ const cases = [
   },
   {
     demo: 'release',
+    tone: 'sunken',
     title: 'K-LM',
     problem: L(
       'Una plataforma de ingeniería de producto que se usa en web y en escritorio, y que no puede romperse al actualizar.',
@@ -112,14 +117,8 @@ const cases = [
 
 <section id={id} class="projects-section">
   <div class="container">
-    <header class="section-head" data-reveal>
-      <div>
-        <p class="section-eyebrow">
-          <span class="section-index">{index}</span>
-          <span class="section-label">{t('projects.label')}</span>
-        </p>
-        <h2 class="section-title">{L('En qué trabajo', 'What I work on')}</h2>
-      </div>
+    <header class="section-head">
+      <h2 class="section-title">{L('En qué trabajo', 'What I work on')}</h2>
       <p class="section-subtitle">
         {L('Trabajo en Kentia Engineering, webs para clientes y proyectos propios.', 'Work at Kentia Engineering, client websites and my own projects.')}
       </p>
@@ -127,7 +126,7 @@ const cases = [
 
     <ol class="cases" role="list">
       {cases.map((c) => (
-        <li class="case" data-reveal>
+        <li class="case">
           <div class="case-text">
             <h3>{c.title}</h3>
             <dl>
@@ -138,9 +137,9 @@ const cases = [
             </dl>
             <ol class="steps" role="list">{c.steps.map((s) => <li>{s}</li>)}</ol>
             <ul class="tags" role="list">{c.tags.map((tag) => <li>{tag}</li>)}</ul>
-            {c.link && <a class="case-link" href={c.link.href} target="_blank" rel="noopener noreferrer">{c.link.label}</a>}
+            {c.link && <a class="case-link link" href={c.link.href} target="_blank" rel="noopener noreferrer">{c.link.label}</a>}
           </div>
-          <figure class="demo">
+          <figure class={`demo tone-${c.tone}`}>
             <div class="window">
               {c.demo === 'chat' && (
                 <div class="chat">
@@ -184,7 +183,7 @@ const cases = [
               )}
             </div>
             <figcaption>
-              {c.result && <span class="result"><strong>{c.result.value}</strong> {c.result.label}</span>}
+              {c.result && <span class="result"><strong>{c.result.value}</strong> <span>{c.result.label}</span></span>}
               <small>{L('Ejemplo ilustrativo con datos inventados', 'Illustrative example with made-up data')}</small>
             </figcaption>
           </figure>
@@ -194,7 +193,7 @@ const cases = [
 
     {groups.map((group) => (
       <div class="group">
-        <h3 class="group-title" data-reveal>{group.label}</h3>
+        <h3 class="group-title">{group.label}</h3>
         <ul class:list={['grid', `is-${group.kind}`]} role="list">
           {group.items.map((p) => {
             const title = localise(p.title);
@@ -202,7 +201,7 @@ const cases = [
             const url = live ?? p.githubUrl;
             const Shot = url ? 'a' : 'div';
             return (
-              <li class="card" data-reveal>
+              <li class="card">
                 {p.image && (
                   <Shot class="shot" href={url} target={url ? '_blank' : undefined} rel={url ? 'noopener noreferrer' : undefined}>
                     <picture>
@@ -232,84 +231,413 @@ const cases = [
       </div>
     ))}
 
-    <p class="more"><a href={SOCIALS.github} target="_blank" rel="noopener noreferrer">{t('projects.more')}</a></p>
+    <p class="more"><a class="btn btn-secondary" href={SOCIALS.github} target="_blank" rel="noopener noreferrer">{t('projects.more')}</a></p>
   </div>
 </section>
 
 <style>
-  .projects-section { padding-block: var(--section-pad); }
+  /* ---------------------------------------------------------------
+     Case studies: text on one side, the mock-up on a colour block on the
+     other, alternating sides. No card around them: space separates them.
+  --------------------------------------------------------------- */
+  .cases {
+    display: grid;
+    gap: clamp(3.5rem, 8vw, 6rem);
+    list-style: none;
+  }
 
-  .cases { display: grid; gap: 1.5rem; }
   .case {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(1.25rem, 3vw, 3rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(1.75rem, 4vw, 4rem);
     align-items: center;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-xl);
-    background: var(--color-bg-elevated);
   }
-  .case h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3); line-height: 1.15; margin-bottom: 1rem; }
-  dt { font-weight: 600; font-size: var(--step-0); color: var(--color-accent); }
-  dd { margin: 0.15rem 0 0.9rem; color: var(--color-text-muted); max-width: 56ch; }
-  .case-link { display: inline-block; margin-top: 1rem; font-weight: 600; color: var(--color-accent); }
 
-  .steps { display: flex; flex-wrap: wrap; gap: 0.35rem 0; margin-bottom: 1rem; counter-reset: s; font-size: var(--step--1); font-weight: 600; }
-  .steps li { counter-increment: s; }
-  .steps li::before { content: counter(s) '. '; color: var(--color-accent); }
-  .steps li + li { margin-left: 0.9rem; }
+  .case h3 {
+    font-size: var(--step-3);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1.1rem;
+  }
 
-  .demo { margin: 0; min-width: 0; }
-  .window { padding: 2.25rem 1rem 1rem; position: relative; border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg, 1rem); background: var(--color-bg-sunken); font-size: var(--step-0); box-shadow: var(--shadow-card); }
-  .window::before { content: ''; position: absolute; top: 0.85rem; left: 1rem; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--color-border-strong); box-shadow: 0.9rem 0 0 var(--color-border-strong), 1.8rem 0 0 var(--color-border-strong); }
+  dt {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  dd {
+    margin: 0.15rem 0 0.95rem;
+    max-width: 56ch;
+    color: var(--color-text-muted);
+  }
+
+  .case-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.75rem;
+  }
+
+  /* The steps are a real sequence: numbered discs */
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.1rem;
+    margin: 0.35rem 0 1.1rem;
+    list-style: none;
+    counter-reset: s;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    counter-increment: s;
+  }
+
+  .steps li::before {
+    content: counter(s);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--color-mustard);
+    color: #2a1a12;
+    font-size: 0.8125rem;
+    font-weight: 750;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+  }
+
+  .tags li {
+    padding: 0.2rem 0.65rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    color: var(--color-text-muted);
+  }
+
+  /* ---- The colour block and the mock-up window on it ---- */
+  .demo {
+    --on: #2a1a12;
+    --on-muted: #4a3326;
+    margin: 0;
+    min-width: 0;
+    padding: clamp(1.1rem, 3vw, 2rem);
+    border-radius: var(--radius-xl);
+    color: var(--on);
+  }
+
+  .tone-mustard { background: var(--color-mustard); }
+  .tone-caramel { background: var(--color-caramel); }
+
+  .tone-band {
+    --on: var(--color-on-band);
+    --on-muted: var(--color-on-band-muted);
+    background: var(--color-band);
+  }
+
+  .tone-sunken {
+    --on: var(--color-text);
+    --on-muted: var(--color-text-muted);
+    background: var(--color-bg-sunken);
+  }
+
+  /* on espresso the sunken tone would vanish into the page */
+  :global(html[data-theme='dark']) .tone-sunken {
+    background: #4a372b;
+  }
+
+  .window {
+    position: relative;
+    padding: 2.25rem 1rem 1rem;
+    border: 2px solid #2a1a12;
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  .tone-sunken .window {
+    border-color: var(--color-border-strong);
+  }
+
+  .window::before {
+    content: '';
+    position: absolute;
+    top: 0.85rem;
+    left: 1rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #e8913a;
+    box-shadow: 0.95rem 0 0 #f1be4b, 1.9rem 0 0 var(--color-border-strong);
+  }
+
   .chat { display: grid; gap: 0.7rem; }
-  .ask { justify-self: end; padding: 0.55rem 0.9rem; border-radius: 1rem 1rem 0.2rem 1rem; background: var(--color-accent); color: var(--color-bg); font-weight: 500; }
-  .tool { justify-self: start; font-family: ui-monospace, monospace; font-size: var(--step--1); color: var(--color-text-muted); border: 1px dashed var(--color-border-strong); border-radius: 0.4rem; padding: 0.15rem 0.5rem; }
-  .answer { padding: 0.7rem 0.9rem; border-radius: 1rem 1rem 1rem 0.2rem; background: var(--color-bg-card); }
-  .cite { font-size: var(--step--1); color: var(--color-text-muted); border-left: 2px solid var(--color-accent); padding-left: 0.6rem; }
-  sup { color: var(--color-accent); font-weight: 700; }
-  .rows { display: grid; }
-  .rows li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.1rem; }
+
+  .ask {
+    justify-self: end;
+    padding: 0.55rem 0.9rem;
+    border-radius: 1rem 1rem 0.25rem 1rem;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 600;
+  }
+
+  .tool {
+    justify-self: start;
+    padding: 0.15rem 0.5rem;
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+  }
+
+  .answer {
+    padding: 0.7rem 0.9rem;
+    border-radius: 1rem 1rem 1rem 0.25rem;
+    background: var(--color-bg-card);
+  }
+
+  .cite {
+    padding-left: 0.6rem;
+    border-left: 3px solid var(--color-accent);
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
+  sup {
+    font-size: 0.8125rem;
+    line-height: 0;
+    color: var(--color-accent);
+    font-weight: 750;
+  }
+
+  .rows { display: grid; list-style: none; }
+
+  .rows li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.1rem;
+  }
+
   .rows li + li { border-top: 1px solid var(--color-border); }
-  .rows b { flex: none; font-size: var(--step--1); padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid currentColor; }
+
+  .rows b {
+    flex: none;
+    padding: 0.15rem 0.6rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.875rem;
+  }
+
   .bad { color: var(--color-accent); }
   .off { color: var(--color-text-faint); }
   .rows li:has(.off) span { text-decoration: line-through; color: var(--color-text-faint); }
-  table { width: 100%; border-collapse: collapse; font-family: ui-monospace, monospace; font-size: var(--step--1); }
-  th, td { padding: 0.55rem 0.2rem; text-align: right; border-bottom: 1px solid var(--color-border); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+  }
+
+  th, td {
+    padding: 0.55rem 0.2rem;
+    text-align: right;
+    border-bottom: 1px solid var(--color-border);
+  }
+
   th:first-child, td:first-child { text-align: left; }
-  th { color: var(--color-text-faint); font-weight: 600; }
+  th { color: var(--color-text-muted); font-weight: 400; }
   ins { text-decoration: none; color: var(--color-accent); font-weight: 700; }
-  .ok { margin-top: 0.8rem; font-weight: 600; color: var(--color-accent); }
+  .ok { margin-top: 0.8rem; font-weight: 650; color: var(--color-accent); }
   .ok::before { content: '✓ '; }
 
-  .new { display: flex; justify-content: space-between; gap: 0.75rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .new {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.4rem;
+    font-weight: 650;
+  }
+
   .new code { color: var(--color-accent); }
-  .install { margin-top: 0.8rem; padding: 0.5rem; text-align: center; border-radius: 999px; background: var(--color-accent); color: var(--color-bg); font-weight: 600; }
 
-  figcaption { display: grid; justify-items: center; gap: 0.15rem; margin-top: 0.9rem; text-align: center; }
-  .result { color: var(--color-text-muted); font-size: var(--step-0); }
-  .result strong { font-family: var(--font-display); font-weight: 400; font-size: var(--step-4); color: var(--color-accent); margin-right: 0.4rem; }
-  figcaption small { font-size: var(--step--1); color: var(--color-text-faint); }
+  .install {
+    margin-top: 0.8rem;
+    padding: 0.55rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 650;
+    text-align: center;
+  }
 
-  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .tags li { padding: 0.2rem 0.6rem; border: 1px solid var(--color-border-strong); border-radius: 999px; font-size: var(--step--1); color: var(--color-text-muted); }
+  /* Result under the window, on the colour block */
+  figcaption {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 1.1rem;
+  }
 
-  .group { margin-top: clamp(3rem, 6vw, 4.5rem); }
-  .group-title { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); margin-bottom: 1.25rem; }
-  .grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); align-items: start; }
-  .card { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
-  .shot { display: block; overflow: hidden; border-radius: var(--radius-lg, 1rem); border: 1px solid var(--color-border-strong); aspect-ratio: 16 / 10; }
-  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 300ms var(--ease-out-soft); }
-  a.shot:hover img, a.shot:focus-visible img { transform: scale(1.03); }
-  .card h4 { font-size: var(--step-1); font-weight: 600; }
-  .card p { color: var(--color-text-muted); font-size: var(--step-0); }
-  summary { cursor: pointer; font-size: var(--step-0); font-weight: 600; min-height: 2rem; }
-  details p { margin-block: 0.4rem 0.75rem; }
-  .links { display: flex; flex-wrap: wrap; gap: 1rem; }
-  .links a, .more a { color: var(--color-accent); font-weight: 600; }
-  .more { margin-top: 2.5rem; text-align: center; }
+  .result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    font-weight: 600;
+  }
+
+  .result strong {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+    font-weight: 850;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .tone-band .result strong {
+    color: var(--color-band-accent);
+  }
+
+  figcaption small {
+    font-size: 0.8125rem;
+    color: var(--on-muted);
+  }
+
+  /* ---------------------------------------------------------------
+     Client and personal work: real screenshots
+  --------------------------------------------------------------- */
+  .group { margin-top: clamp(4rem, 8vw, 6rem); }
+
+  .group-title {
+    margin-bottom: 1.5rem;
+    font-size: var(--step-3);
+    font-weight: 800;
+  }
+
+  .grid {
+    display: grid;
+    gap: 2rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    align-items: start;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .shot {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 0.35rem;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-card);
+  }
+
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 300ms var(--ease-out-soft);
+  }
+
+  @media (hover: hover) {
+    a.shot:hover img { transform: scale(1.03); }
+  }
+
+  .card h4 {
+    font-size: var(--step-1);
+    font-weight: 750;
+    line-height: 1.25;
+  }
+
+  .card p {
+    color: var(--color-text-muted);
+  }
+
+  /* inline-flex drops the native marker: draw a chevron that turns */
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: -0.2rem;
+    border-right: 2.5px solid var(--color-cta);
+    border-bottom: 2.5px solid var(--color-cta);
+    rotate: 45deg;
+    transition: rotate var(--transition-fast), margin var(--transition-fast);
+  }
+
+  details[open] > summary::before {
+    rotate: -135deg;
+    margin-top: 0.25rem;
+  }
+
+  details p { margin-block: 0.1rem 0.75rem; }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 650;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-cta);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.28em;
+  }
+
+  @media (hover: hover) {
+    .links a:hover { text-decoration-color: currentColor; }
+  }
+
+  .more {
+    margin-top: 3rem;
+    text-align: center;
+  }
 
   /* First client project leads: two columns wide, so five items fill two rows */
   @media (min-width: 1080px) {
@@ -321,11 +649,17 @@ const cases = [
 
   /* Phones: client work is a swipeable row instead of five screens of scroll */
   @media (max-width: 640px) {
-    .grid.is-client { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1rem; padding-bottom: 0.75rem; }
+    .grid.is-client {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 1rem;
+      padding-bottom: 0.75rem;
+    }
     .grid.is-client .card { flex: 0 0 85%; scroll-snap-align: start; }
   }
 
-  /* Alternate sides so four cases don't read as the same card repeated */
+  /* Alternate sides so four cases don't read as the same block repeated */
   @media (min-width: 821px) {
     .case:nth-child(even) .demo { order: -1; }
   }

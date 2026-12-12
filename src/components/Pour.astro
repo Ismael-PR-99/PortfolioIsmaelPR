@@ -1,6 +1,8 @@
 ---
-// A drink being served, one per theme: tea (light) and coffee (dark).
-// Loops gently; with reduced motion it shows the poured drink, still.
+// A café con leche being poured, drawn for the contrast block it sits on
+// (cocoa in the light theme, latte in the dark one): outlines follow the
+// text colour of that block. Loops gently; with reduced motion it shows
+// the full cup, still.
 import { type Lang } from '@i18n/ui';
 interface Props { lang?: Lang; }
 const { lang = 'es' } = Astro.props;
@@ -8,52 +10,23 @@ const es = lang === 'es';
 ---
 
 <figure class="pour" aria-hidden="true">
-  <svg class="pour-tea" viewBox="0 0 200 160" width="200" height="160">
-    <defs>
-      <clipPath id="pour-teacup"><path d="M60 99h56l-3.5 18a17 17 0 0 1-16.7 14H80.2a17 17 0 0 1-16.7-14z" /></clipPath>
-    </defs>
-    <!-- teapot, tilted, spout tip at (97,60) -->
-    <g transform="translate(97 60) rotate(-32)">
-      <path d="M0 0c6 1 10 5 13 12l6-2C15 3 9-1 0 0z" fill="#5b7f3a" />
-      <path d="M14 4c0-9 9-15 21-15s21 6 21 15v12c0 9-9 15-21 15S14 25 14 16z" fill="#5b7f3a" />
-      <ellipse cx="35" cy="-11" rx="12" ry="3.4" fill="#6f9548" />
-      <circle cx="35" cy="-16" r="3.2" fill="#f4f1e6" />
-      <path d="M56 0c9 0 12 6 12 11s-4 11-12 11" fill="none" stroke="#5b7f3a" stroke-width="4.5" stroke-linecap="round" />
-      <path d="M20 6c3 6 9 9 15 9s12-3 15-9" fill="none" stroke="#f4f1e6" stroke-width="2" stroke-linecap="round" opacity=".8" />
-      <circle cx="27" cy="2" r="1.6" fill="#f4f1e6" opacity=".8" /><circle cx="35" cy="4" r="1.6" fill="#f4f1e6" opacity=".8" /><circle cx="43" cy="2" r="1.6" fill="#f4f1e6" opacity=".8" />
-    </g>
-    <path class="stream" d="M96.5 61Q92 82 88 128" fill="none" stroke="#7fa650" stroke-width="3" stroke-linecap="round" pathLength="100" />
-    <g clip-path="url(#pour-teacup)">
-      <g class="fill">
-        <rect x="56" y="98" width="64" height="40" fill="#8fb35c" />
-        <rect x="56" y="98" width="64" height="2.4" fill="#c3d996" />
-      </g>
-    </g>
-    <path class="steam s1" d="M80 92c-3-4 3-6 0-10s3-6 0-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-    <path class="steam s2" d="M94 92c-3-4 3-6 0-10s3-6 0-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-    <path d="M58 97h60l-3.8 20a19 19 0 0 1-18.6 15.6H80.4A19 19 0 0 1 61.8 117z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
-    <path d="M117 102h4a7.5 7.5 0 0 1 0 15h-6" fill="none" stroke="currentColor" stroke-width="2.6" />
-    <ellipse cx="88" cy="139" rx="42" ry="5" fill="none" stroke="currentColor" stroke-width="2.6" />
-  </svg>
-
-  <svg class="pour-coffee" viewBox="0 0 200 160" width="200" height="160">
+  <svg viewBox="0 0 200 160" width="200" height="160">
     <defs>
       <clipPath id="pour-cup"><path d="M62 97h52v16a19 19 0 0 1-19 19H81a19 19 0 0 1-19-19z" /></clipPath>
     </defs>
     <!-- coffee pot, tilted, spout at (97,62) -->
-    <g transform="translate(97 62) rotate(-38)">
-      <path d="M0 0l11-3v8z" fill="#f3e7d7" />
-      <path d="M9 -6h40v40a10 10 0 0 1-10 10H19a10 10 0 0 1-10-10z" fill="#f3e7d7" />
-      <rect x="7" y="-11" width="44" height="6" rx="3" fill="#c98a4b" />
-      <rect x="25" y="-16" width="8" height="6" rx="2" fill="#c98a4b" />
-      <path d="M49 2h5a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8h-5" fill="none" stroke="#c98a4b" stroke-width="4.5" />
-      <rect x="12" y="10" width="34" height="5" fill="#6b3f22" opacity=".75" />
+    <g class="pot" transform="translate(97 62) rotate(-38)">
+      <path d="M0 0l11-3v8z" />
+      <path d="M9 -6h40v40a10 10 0 0 1-10 10H19a10 10 0 0 1-10-10z" />
+      <rect class="pot-trim" x="7" y="-11" width="44" height="6" rx="3" />
+      <rect class="pot-trim" x="25" y="-16" width="8" height="6" rx="2" />
+      <path class="pot-handle" d="M49 2h5a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8h-5" fill="none" stroke-width="4.5" />
     </g>
-    <path class="stream" d="M96.5 63Q92 84 88 130" fill="none" stroke="#7a4626" stroke-width="3.4" stroke-linecap="round" pathLength="100" />
+    <path class="stream" d="M96.5 63Q92 84 88 130" fill="none" stroke-width="3.4" stroke-linecap="round" pathLength="100" />
     <g clip-path="url(#pour-cup)">
       <g class="fill">
-        <rect x="58" y="96" width="60" height="40" fill="#6b3f22" />
-        <rect x="58" y="96" width="60" height="3.2" fill="#c58a50" />
+        <rect x="58" y="96" width="60" height="40" fill="#c8925e" />
+        <rect x="58" y="96" width="60" height="4" fill="#fff1dc" />
       </g>
     </g>
     <path class="steam s1" d="M80 90c-3-4 3-6 0-10s3-6 0-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -63,64 +36,70 @@ const es = lang === 'es';
     <ellipse cx="88" cy="140" rx="40" ry="5" fill="none" stroke="currentColor" stroke-width="2.6" />
   </svg>
 
-  <figcaption>
-    <span class="cap-tea">{es ? '¿Un té y hablamos?' : 'Tea and a chat?'}</span>
-    <span class="cap-coffee">{es ? '¿Un café y hablamos?' : 'Coffee and a chat?'}</span>
-  </figcaption>
+  <figcaption>{es ? '¿Un café y hablamos?' : 'Coffee and a chat?'}</figcaption>
 </figure>
 
 <style>
   .pour {
+    /* pot body: light on the cocoa block, dark on the latte one */
+    --pot: #f6eedf;
+    --pot-trim: #e8913a;
+    --stream: #c8925e;
     display: grid;
     justify-items: center;
-    gap: 0.25rem;
-    margin: 0 0 1.25rem;
-    color: var(--color-text);
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+    color: var(--color-on-band, var(--color-text));
+  }
+
+  :global(html[data-theme='dark']) .pour {
+    --pot: #3e2a21;
+    --pot-trim: #9a3f12;
+    --stream: #9a5f30;
   }
 
   .pour svg {
-    width: min(100%, 200px);
+    width: min(100%, 190px);
     height: auto;
     overflow: visible;
   }
 
+  .pot path,
+  .pot rect {
+    fill: var(--pot);
+  }
+
+  .pot .pot-trim {
+    fill: var(--pot-trim);
+  }
+
+  .pot .pot-handle {
+    fill: none;
+    stroke: var(--pot-trim);
+  }
+
+  .stream {
+    stroke: var(--stream);
+  }
+
   .pour figcaption {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    color: var(--color-text);
+    font-family: var(--font-hand);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--color-band-accent, var(--color-accent));
+    rotate: -2deg;
   }
 
-  .pour-coffee,
-  .cap-coffee {
-    display: none;
-  }
-
-  :global(html[data-theme='dark']) .pour-tea,
-  :global(html[data-theme='dark']) .cap-tea {
-    display: none;
-  }
-
-  :global(html[data-theme='dark']) .pour-coffee {
-    display: block;
-  }
-
-  :global(html[data-theme='dark']) .cap-coffee {
-    display: inline;
-  }
-
-  /* Pour cycle (6 s): the stream runs, the drink rises, the stream stops,
-     the full drink rests a moment, then it empties for the next round. */
+  /* Pour cycle (6 s): the stream runs, the cup fills, the stream stops,
+     the full cup rests a moment, then it empties for the next round. */
   .stream {
     stroke-dasharray: 100 100;
     animation: stream 6s ease-in-out infinite;
   }
 
-  .pour-tea .fill {
-    animation: tea-fill 6s ease-in-out infinite;
-  }
-
-  .pour-coffee .fill {
-    animation: coffee-fill 6s ease-in-out infinite;
+  .fill {
+    animation: fill 6s ease-in-out infinite;
   }
 
   @keyframes stream {
@@ -131,15 +110,7 @@ const es = lang === 'es';
     75%, 100% { stroke-dashoffset: -100; opacity: 0; }
   }
 
-  @keyframes tea-fill {
-    0%, 12% { transform: translateY(36px); }
-    70%     { transform: translateY(7px); }
-    90%     { transform: translateY(7px); opacity: 1; }
-    99%     { transform: translateY(7px); opacity: 0; }
-    100%    { transform: translateY(36px); opacity: 0; }
-  }
-
-  @keyframes coffee-fill {
+  @keyframes fill {
     0%, 12% { transform: translateY(36px); }
     70%     { transform: translateY(6px); }
     90%     { transform: translateY(6px); opacity: 1; }
@@ -165,8 +136,7 @@ const es = lang === 'es';
 
   @media (prefers-reduced-motion: reduce) {
     .stream { animation: none; opacity: 0; }
-    .pour-tea .fill { animation: none; transform: translateY(7px); }
-    .pour-coffee .fill { animation: none; transform: translateY(6px); }
+    .fill { animation: none; transform: translateY(6px); }
     .steam { animation: none; opacity: 0.6; }
   }
 </style>
