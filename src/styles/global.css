@@ -652,13 +652,11 @@ html[data-theme='dark'] .mark {
 }
 
 /* ---------------------------------------------------------------
-   Theme switch: on desktop the new theme pours out of the cup and fills the
-   screen (view transition, ThemeToggle.astro animates the two mask layers:
-   a 7px stream, then a wave that rises from the bottom); everything else
-   cross-fades colours. The wave tile is 720px wide and three screens tall:
-   transparent above its wavy line (a third of the way down), opaque below,
-   so the opaque part still covers the whole screen when the line reaches
-   the top.
+   Theme switch: a pot pours the new theme (src/scripts/theme-pour.ts). On
+   desktop the new page is clipped to the rising liquid, set frame by frame
+   from the simulation, and the pot and its stream are drawn on a canvas that
+   is a transition group of its own, above both pages. Reduced motion
+   cross-fades colours instead (.theme-fade).
 --------------------------------------------------------------- */
 html.theme-vt::view-transition-old(root),
 html.theme-vt::view-transition-new(root) {
@@ -672,12 +670,24 @@ html.theme-vt::view-transition-old(root) {
 
 html.theme-vt::view-transition-new(root) {
   z-index: 2;
-  -webkit-mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='300' viewBox='0 0 720 300' preserveAspectRatio='none'%3E%3Cpath d='M0 100Q90 94 180 100T360 100T540 100T720 100V300H0Z'/%3E%3C/svg%3E");
-  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='300' viewBox='0 0 720 300' preserveAspectRatio='none'%3E%3Cpath d='M0 100Q90 94 180 100T360 100T540 100T720 100V300H0Z'/%3E%3C/svg%3E");
-  -webkit-mask-repeat: no-repeat, repeat-x;
-  mask-repeat: no-repeat, repeat-x;
-  mask-size: 0 0, 720px 300%;
-  mask-position: 0 0, 0 -2%;
+  clip-path: inset(100% 0 0 0);
+}
+
+html.theme-vt::view-transition-group(theme-pour),
+html.theme-vt::view-transition-old(theme-pour),
+html.theme-vt::view-transition-new(theme-pour) {
+  animation: none;
+}
+
+/* The whole window, scrollbar included (the snapshot's size); the script
+   sets its height in px */
+.theme-pour {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  width: 100vw;
+  pointer-events: none;
 }
 
 html.theme-fade,

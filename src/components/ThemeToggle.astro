@@ -42,6 +42,8 @@ const label = lang === 'es' ? 'Cambiar entre modo claro y oscuro' : 'Switch betw
 </button>
 
 <script>
+  import { pourTheme } from '@/scripts/theme-pour';
+
   const root = document.documentElement;
   const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -90,7 +92,17 @@ const label = lang === 'es' ? 'Cambiar entre modo claro y oscuro' : 'Switch betw
     button.classList.add('pour');
   });
 
+  // A pot flies out of the button and pours the new theme: a moka pot pours
+  // coffee into the dark theme, a jug pours milk back into the light one
+  // (src/scripts/theme-pour.ts). Chromium on desktop reveals the new page
+  // under the liquid with a view transition; elsewhere the liquid is painted
+  // and the theme switches under it: view transitions over fixed layers make
+  // iOS stutter, and WebKit doesn't paint the pour's own transition group at
+  // all (userAgentData is Chromium's). Reduced motion: a plain cross-fade.
+  // Clicks wait for the pour to finish.
+  let pouring = false;
   button?.addEventListener('click', (e) => {
+    if (pouring) return;
     const next = current() === 'dark' ? 'light' : 'dark';
     try {
       localStorage.setItem(KEY, next);
@@ -98,37 +110,24 @@ const label = lang === 'es' ? 'Cambiar entre modo claro y oscuro' : 'Switch betw
       /* private mode: the choice just won't persist */
     }
 
-    // Desktop: a thin stream pours from the cup down to the bottom of the
-    // screen, then the new theme rises from the bottom like coffee filling a
-    // glass, its surface sloshing (mask layers in global.css: the stream and
-    // the wave). Touch devices and reduced-motion users get a plain
-    // cross-fade instead (view transitions over fixed layers make iOS stutter).
-    if (!document.startViewTransition || reduced.matches || touch.matches) {
+    if (reduced.matches) {
       root.classList.add('theme-fade');
       apply(next);
       window.setTimeout(() => root.classList.remove('theme-fade'), 350);
       return;
     }
 
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const lip = `${rect.left + rect.width / 2 - 3.5}px ${rect.bottom - 6}px`;
-    const fall = `7px ${Math.max(0, innerHeight - rect.bottom + 6)}px`;
-
-    root.classList.add('theme-vt');
-    const transition = document.startViewTransition(() => apply(next));
-    transition.finished.finally(() => root.classList.remove('theme-vt'));
-    transition.ready.then(() => {
-      root.animate(
-        [
-          { maskSize: '7px 0px, 720px 300%', maskPosition: `${lip}, 0px -2%`, easing: 'cubic-bezier(0.55, 0, 1, 0.45)' },
-          { offset: 0.24, maskSize: `${fall}, 720px 300%`, maskPosition: `${lip}, 0px -2%`, easing: 'cubic-bezier(0.45, 0.05, 0.35, 1)' },
-          { maskSize: `${fall}, 720px 300%`, maskPosition: `${lip}, -720px 53%` },
-        ],
-        { duration: 1050, fill: 'both', pseudoElement: '::view-transition-new(root)' }
-      );
-    }).catch(() => {
-      /* skipped by a quick second click: that click's transition takes over */
-    });
+    pouring = true;
+    pourTheme({
+      from: (e.currentTarget as HTMLElement).getBoundingClientRect(),
+      next,
+      apply,
+      reveal: Boolean(document.startViewTransition) && !touch.matches && 'userAgentData' in navigator,
+    })
+      .catch(() => apply(next))
+      .finally(() => {
+        pouring = false;
+      });
   });
 
 </script>
