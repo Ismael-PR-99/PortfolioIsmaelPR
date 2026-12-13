@@ -116,8 +116,13 @@ const links = [
     background: var(--color-border-strong);
   }
 
+  /* Round chips, so the icons stay visible over every band down the page */
   .soc-rail .soc-link {
-    padding: 0.2rem;
+    padding: 0.45rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
   }
 
   @media (hover: hover) {

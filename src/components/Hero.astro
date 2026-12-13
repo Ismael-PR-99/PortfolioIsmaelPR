@@ -23,7 +23,7 @@ const photoSizes =
 const results = [
   { value: '0 → 98 %', label: es ? 'aciertos del asistente en pruebas' : 'assistant accuracy in tests', tone: 'mustard' },
   { value: '83 → 98 %', label: es ? 'búsqueda RAG (top 5)' : 'RAG retrieval (top 5)', tone: 'caramel' },
-  { value: '86 %', label: es ? 'falsos positivos descartados' : 'false positives dropped', tone: 'cocoa' },
+  { value: '86 %', label: es ? 'falsos positivos descartados' : 'false positives dropped', tone: 'green' },
 ];
 
 // First name on one line, surnames on the next; letters split at build time
@@ -138,9 +138,11 @@ const lines = [[first], rest].map((words) =>
 
 <style>
   /* ---------------------------------------------------------------
-     One orchestrated moment: on load the copy rises in a short stagger
-     and the name's letters land one after another. Pure CSS, so there is
-     never a blank hero without JS.
+     One orchestrated moment, about 1.5 s, once: the copy rises in a short
+     stagger, the name's letters land one after another, the highlighter
+     paints the role, the mustard block slides out from behind the photo
+     and the results print like tickets. Pure CSS, so there is never a blank
+     hero without JS; reduced motion skips straight to the end (global.css).
   --------------------------------------------------------------- */
   @keyframes hero-rise {
     from { opacity: 0; transform: translateY(18px); }
@@ -152,13 +154,30 @@ const lines = [[first], rest].map((words) =>
     to { opacity: 1; transform: none; }
   }
 
+  @keyframes mark-paint {
+    from { background-size: 0% 100%; }
+  }
+
+  @keyframes block-out {
+    from { translate: 0 0; }
+  }
+
+  @keyframes ticket {
+    from { clip-path: inset(0 0 100% 0 round var(--radius-lg)); transform: translateY(-10px); }
+    to { clip-path: inset(0 0 0 0 round var(--radius-lg)); transform: none; }
+  }
+
+  @keyframes ping {
+    from { transform: scale(1); opacity: 0.55; }
+    to { transform: scale(2.8); opacity: 0; }
+  }
+
   .hero-badge,
   .hero-greeting,
   .hero-role,
   .hero-ctas,
   .hero-photo,
-  .hero-bio,
-  .hero-results {
+  .hero-bio {
     animation: hero-rise 0.7s var(--ease-out-soft) both;
   }
 
@@ -167,13 +186,40 @@ const lines = [[first], rest].map((words) =>
   .hero-ctas { animation-delay: 500ms; }
   .hero-photo { animation-delay: 160ms; }
   .hero-bio { animation-delay: 580ms; }
-  .hero-results { animation-delay: 640ms; }
 
   .letter {
     display: inline-block;
     animation: letter-in 0.6s var(--ease-out-soft) both;
     animation-delay: calc(120ms + var(--l) * 30ms);
   }
+
+  .hero-role .mark {
+    animation: mark-paint 0.6s var(--ease-out-soft) 0.8s both;
+  }
+
+  /* On espresso the label's letters are dark: they start cream, so the
+     words stay readable until the mustard reaches them */
+  @keyframes mark-ink {
+    from { color: var(--color-text); }
+  }
+
+  :global(html[data-theme='dark']) .hero-role .mark {
+    animation:
+      mark-paint 0.6s var(--ease-out-soft) 0.8s both,
+      mark-ink 0.6s var(--ease-out-soft) 0.8s both;
+  }
+
+  .portrait-block {
+    animation: block-out 0.75s var(--ease-out-soft) 0.7s both;
+  }
+
+  .stat {
+    animation: ticket 0.5s var(--ease-out-soft) both;
+  }
+
+  .stat:nth-child(1) { animation-delay: 0.75s; }
+  .stat:nth-child(2) { animation-delay: 0.85s; }
+  .stat:nth-child(3) { animation-delay: 0.95s; }
 
   /* ---------------------------------------------------------------
      Layout. The section is at least one screen tall; its top padding is
@@ -213,12 +259,23 @@ const lines = [[first], rest].map((words) =>
     color: var(--color-text-muted);
   }
 
+  /* Green: open to offers. The ring pings slowly, like a status light. */
   .badge-dot {
+    position: relative;
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--color-cta);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-cta) 30%, transparent);
+    background: var(--color-green);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-green) 25%, transparent);
+  }
+
+  .badge-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-green);
+    animation: ping 2.4s var(--ease-out-soft) 1.6s infinite both;
   }
 
   /* Capped by the column width (16cqi keeps "Piña Ramos" on one line) and
@@ -301,7 +358,7 @@ const lines = [[first], rest].map((words) =>
 
   .stat.is-mustard { background: var(--color-mustard); }
   .stat.is-caramel { background: var(--color-caramel); }
-  .stat.is-cocoa { background: var(--color-band); color: var(--color-on-band); }
+  .stat.is-green { background: var(--color-green-block); color: var(--color-on-green); }
 
   .stat-num {
     font-family: var(--font-display);
@@ -312,7 +369,7 @@ const lines = [[first], rest].map((words) =>
     font-variant-numeric: tabular-nums;
   }
 
-  .stat.is-cocoa .stat-num { color: var(--color-band-accent); }
+  .stat.is-green .stat-num { color: var(--color-mustard); }
 
   .stat-label {
     font-size: var(--step--1);

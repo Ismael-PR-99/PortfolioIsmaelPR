@@ -60,7 +60,7 @@ const cases = [
   },
   {
     demo: 'findings',
-    tone: 'caramel',
+    tone: 'green',
     title: L('Evaluación de seguridad de webs y APIs', 'Web and API security assessment'),
     problem: L(
       'Los escáneres automáticos generan mucho ruido y poco contexto.',
@@ -126,7 +126,7 @@ const cases = [
 
     <ol class="cases" role="list">
       {cases.map((c) => (
-        <li class="case">
+        <li class="case" data-play data-demo={c.demo}>
           <div class="case-text">
             <h3>{c.title}</h3>
             <dl>
@@ -139,13 +139,18 @@ const cases = [
             <ul class="tags" role="list">{c.tags.map((tag) => <li>{tag}</li>)}</ul>
             {c.link && <a class="case-link link" href={c.link.href} target="_blank" rel="noopener noreferrer">{c.link.label}</a>}
           </div>
-          <figure class={`demo tone-${c.tone}`}>
+          <figure class={`demo tone-${c.tone}`} data-play-trigger>
             <div class="window">
+              <button class="replay" type="button" aria-label={L('Repetir la demo', 'Replay demo')}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" /><path d="M3 3v5h5" />
+                </svg>
+              </button>
               {c.demo === 'chat' && (
                 <div class="chat">
                   <p class="ask">{L('¿Qué requisitos no tienen prueba?', 'Which requirements have no test?')}</p>
                   <p class="tool">untested_requirements</p>
-                  <p class="answer">{L('Hay 3 requisitos sin prueba:', '3 requirements have no test:')} REQ-012, REQ-031, REQ-047 <sup>1</sup></p>
+                  <p class="answer">{L('Hay 3 requisitos sin prueba:', '3 requirements have no test:')} <span class="req">REQ-012</span>, <span class="req">REQ-031</span>, <span class="req">REQ-047</span> <sup>1</sup></p>
                   <p class="cite"><sup>1</sup> {L('Total de hallazgos: 3', 'Total findings: 3')}</p>
                 </div>
               )}
@@ -161,9 +166,9 @@ const cases = [
                 <div class="release">
                   <p class="new">{L('Nueva versión disponible', 'New version available')} <code>1.4.0</code></p>
                   <ul class="rows" role="list">
-                    <li><span>{L('Inicio de sesión', 'Sign in')}</span><b class="bad">{L('Pasa', 'Pass')}</b></li>
-                    <li><span>{L('Crear un requisito', 'Create a requirement')}</span><b class="bad">{L('Pasa', 'Pass')}</b></li>
-                    <li><span>{L('Permisos por rol', 'Role permissions')}</span><b class="bad">{L('Pasa', 'Pass')}</b></li>
+                    <li><span>{L('Inicio de sesión', 'Sign in')}</span><b class="pass">{L('Pasa', 'Pass')}</b></li>
+                    <li><span>{L('Crear un requisito', 'Create a requirement')}</span><b class="pass">{L('Pasa', 'Pass')}</b></li>
+                    <li><span>{L('Permisos por rol', 'Role permissions')}</span><b class="pass">{L('Pasa', 'Pass')}</b></li>
                   </ul>
                   <p class="install">{L('Instalar y reiniciar', 'Install and restart')}</p>
                 </div>
@@ -173,9 +178,9 @@ const cases = [
                   <table>
                     <thead><tr><th>{L('Parámetro', 'Parameter')}</th><th>{L('Antes', 'Before')}</th><th>{L('Después', 'After')}</th></tr></thead>
                     <tbody>
-                      <tr><td>idle_speed</td><td>750</td><td><ins>800</ins></td></tr>
-                      <tr><td>torque_limit</td><td>320</td><td><ins>305</ins></td></tr>
-                      <tr><td>fan_on_temp</td><td>96</td><td><ins>92</ins></td></tr>
+                      <tr><td>idle_speed</td><td>750</td><td data-was="750"><ins>800</ins></td></tr>
+                      <tr><td>torque_limit</td><td>320</td><td data-was="320"><ins>305</ins></td></tr>
+                      <tr><td>fan_on_temp</td><td>96</td><td data-was="96"><ins>92</ins></td></tr>
                     </tbody>
                   </table>
                   <p class="ok">{L('Revisado y aprobado', 'Reviewed and approved')}</p>
@@ -234,6 +239,21 @@ const cases = [
     <p class="more"><a class="btn btn-secondary" href={SOCIALS.github} target="_blank" rel="noopener noreferrer">{t('projects.more')}</a></p>
   </div>
 </section>
+
+<script>
+  // Replay a demo from the start: restart every animation in its case
+  document.querySelectorAll<HTMLButtonElement>('.replay').forEach((button) => {
+    button.addEventListener('click', () => {
+      const block = button.closest<HTMLElement>('[data-play]');
+      if (!block) return;
+      block.classList.add('is-playing');
+      for (const animation of block.getAnimations({ subtree: true })) {
+        animation.cancel();
+        animation.play();
+      }
+    });
+  });
+</script>
 
 <style>
   /* ---------------------------------------------------------------
@@ -340,7 +360,17 @@ const cases = [
   }
 
   .tone-mustard { background: var(--color-mustard); }
-  .tone-caramel { background: var(--color-caramel); }
+
+  /* Security is the green case: the colour that means "safe" on the page */
+  .tone-green {
+    --on: var(--color-on-green);
+    --on-muted: color-mix(in srgb, var(--color-on-green) 82%, var(--color-green-block));
+    background: var(--color-green-block);
+  }
+
+  .tone-green .result strong {
+    color: var(--color-mustard);
+  }
 
   .tone-band {
     --on: var(--color-on-band);
@@ -385,6 +415,33 @@ const cases = [
     box-shadow: 0.95rem 0 0 #f1be4b, 1.9rem 0 0 var(--color-border-strong);
   }
 
+  /* Replay: only there once the demo can play (JS on, motion allowed) */
+  .replay {
+    display: none;
+    position: absolute;
+    top: 0.3rem;
+    right: 0.45rem;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color var(--transition-fast), background-color var(--transition-fast), rotate 400ms var(--ease-out-soft);
+  }
+
+  .is-armed .replay { display: grid; }
+
+  @media (hover: hover) {
+    .replay:hover {
+      background: var(--color-bg-card);
+      color: var(--color-text);
+      rotate: -40deg;
+    }
+  }
+
   .chat { display: grid; gap: 0.7rem; }
 
   .ask {
@@ -397,6 +454,7 @@ const cases = [
   }
 
   .tool {
+    position: relative;
     justify-self: start;
     padding: 0.15rem 0.5rem;
     border: 1.5px dashed var(--color-border-strong);
@@ -405,6 +463,18 @@ const cases = [
     font-size: 0.9375rem;
     color: var(--color-text-muted);
   }
+
+  /* The check ran */
+  .tool::after {
+    content: '✓';
+    display: inline-block;
+    margin-left: 0.45em;
+    font-family: var(--font-body);
+    font-weight: 800;
+    color: var(--color-green);
+  }
+
+  .req { display: inline-block; }
 
   .answer {
     padding: 0.7rem 0.9rem;
@@ -446,9 +516,14 @@ const cases = [
     font-size: 0.875rem;
   }
 
+  /* Rust for a real finding, green for what is safe (a dropped false
+     positive, a passing test) */
   .bad { color: var(--color-accent); }
-  .off { color: var(--color-text-faint); }
+  .off,
+  .pass { color: var(--color-green); }
   .rows li:has(.off) span { text-decoration: line-through; color: var(--color-text-faint); }
+
+  .rows b { position: relative; }
 
   table {
     width: 100%;
@@ -465,8 +540,9 @@ const cases = [
 
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--color-text-muted); font-weight: 400; }
-  ins { text-decoration: none; color: var(--color-accent); font-weight: 700; }
-  .ok { margin-top: 0.8rem; font-weight: 650; color: var(--color-accent); }
+  td[data-was] { position: relative; }
+  ins { display: inline-block; text-decoration: none; color: var(--color-accent); font-weight: 700; }
+  .ok { width: fit-content; margin-top: 0.8rem; font-weight: 650; color: var(--color-green); }
   .ok::before { content: '✓ '; }
 
   .new {
@@ -480,6 +556,9 @@ const cases = [
   .new code { color: var(--color-accent); }
 
   .install {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     margin-top: 0.8rem;
     padding: 0.55rem;
     border-radius: 999px;
@@ -519,6 +598,167 @@ const cases = [
   figcaption small {
     font-size: 0.8125rem;
     color: var(--on-muted);
+  }
+
+  /* ---------------------------------------------------------------
+     Live mock-ups. Each case plays its own workflow once, when its demo
+     is half in view (data-play, see BaseLayout), and its numbered steps
+     light up in sync (--s1…--s4). Everything here sits under .is-armed
+     with var(--play) as the play state, so without JS or with reduced
+     motion the final state above is what shows.
+  --------------------------------------------------------------- */
+  .case[data-demo='chat'] { --s1: 0s; --s2: 0.7s; --s3: 1.5s; --s4: 2.4s; --r: 2.8s; }
+  .case[data-demo='findings'] { --s1: 0s; --s2: 0.3s; --s3: 1.3s; --s4: 2.6s; --r: 2.75s; }
+  .case[data-demo='diff'] { --s1: 0s; --s2: 0.5s; --s3: 1.6s; --s4: 2.3s; }
+  .case[data-demo='release'] { --s1: 0s; --s2: 0.9s; --s3: 1.6s; --s4: 2.6s; }
+
+  @keyframes demo-step-on {
+    from {
+      background-color: transparent;
+      color: var(--color-text-muted);
+      box-shadow: inset 0 0 0 2px var(--color-border-strong);
+    }
+    55% { transform: scale(1.2); }
+  }
+
+  @keyframes demo-rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes demo-from-right { from { opacity: 0; transform: translateX(16px); } }
+  @keyframes demo-from-left { from { opacity: 0; transform: translateX(-14px); } }
+  @keyframes demo-appear { from { opacity: 0; } }
+  @keyframes demo-pop { from { opacity: 0; transform: scale(0.4); } }
+  @keyframes demo-thinking {
+    0% { opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes demo-stamp {
+    from { opacity: 0; transform: scale(1.9) rotate(-14deg); }
+    60% { opacity: 1; transform: scale(0.94) rotate(2deg); }
+  }
+  @keyframes demo-strike { from { text-decoration-color: transparent; color: var(--color-text); } }
+  @keyframes demo-roll-in { from { opacity: 0; transform: translateY(0.9em); } }
+  @keyframes demo-roll-out { to { opacity: 0; transform: translateY(-0.9em); } }
+  @keyframes demo-changed { from { background-color: color-mix(in srgb, var(--color-mustard) 60%, transparent); } }
+  @keyframes demo-spin { to { rotate: 1turn; } }
+  @keyframes demo-gone { to { opacity: 0; visibility: hidden; } }
+  @keyframes demo-waiting { from { color: transparent; border-color: var(--color-border-strong); } }
+  @keyframes demo-progress { from { transform: scaleX(0); } }
+  @keyframes demo-ready { from { background-color: var(--color-bg-card); color: var(--color-text-muted); } }
+  @keyframes demo-nudge { 50% { transform: scale(1.04); } }
+
+  /* Steps 1-2-3-4, in time with the demo */
+  .case.is-armed .steps li::before {
+    animation: demo-step-on 0.45s var(--ease-out-soft) both var(--play);
+  }
+  .case.is-armed .steps li:nth-child(1)::before { animation-delay: var(--s1); }
+  .case.is-armed .steps li:nth-child(2)::before { animation-delay: var(--s2); }
+  .case.is-armed .steps li:nth-child(3)::before { animation-delay: var(--s3); }
+  .case.is-armed .steps li:nth-child(4)::before { animation-delay: var(--s4); }
+
+  .case.is-armed .result {
+    animation: demo-rise 0.45s var(--ease-out-soft) var(--r, 2.6s) both var(--play);
+  }
+
+  /* AI assistant: question, the check it picks (thinking, then done), the
+     answer with each requirement, the citation */
+  .is-armed .ask { animation: demo-from-right 0.45s var(--ease-out-soft) 0.1s both var(--play); }
+  .is-armed .tool { animation: demo-rise 0.35s var(--ease-out-soft) 0.7s both var(--play); }
+  .is-armed .tool::before {
+    content: '•••';
+    position: absolute;
+    right: 0.45rem;
+    top: 50%;
+    translate: 0 -50%;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    animation: demo-thinking 0.8s ease 0.75s both var(--play);
+  }
+  .is-armed .tool::after { animation: demo-pop 0.3s var(--ease-out-soft) 1.5s both var(--play); }
+  .is-armed .answer { animation: demo-rise 0.4s var(--ease-out-soft) 1.7s both var(--play); }
+  .is-armed .req { animation: demo-pop 0.3s var(--ease-out-soft) both var(--play); }
+  .is-armed .req:nth-of-type(1) { animation-delay: 1.95s; }
+  .is-armed .req:nth-of-type(2) { animation-delay: 2.1s; }
+  .is-armed .req:nth-of-type(3) { animation-delay: 2.25s; }
+  .is-armed .cite { animation: demo-appear 0.4s ease 2.5s both var(--play); }
+
+  /* Security: scan results come in, then each verdict is stamped and the
+     false positives are struck out */
+  .case.is-armed[data-demo='findings'] .rows li { animation: demo-from-left 0.4s var(--ease-out-soft) both var(--play); }
+  .case.is-armed[data-demo='findings'] .rows b { animation: demo-stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both var(--play); }
+  .case.is-armed[data-demo='findings'] .rows li:has(.off) span { animation: demo-strike 0.35s ease both var(--play); }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(1) { animation-delay: 0.2s; }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(2) { animation-delay: 0.45s; }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(3) { animation-delay: 0.7s; }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(4) { animation-delay: 0.95s; }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(1) b { animation-delay: 1.4s; }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(2) b { animation-delay: 1.7s; }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(3) b { animation-delay: 2s; }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(4) b { animation-delay: 2.3s; }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(2) span { animation-delay: 1.9s; }
+  .case.is-armed[data-demo='findings'] .rows li:nth-child(4) span { animation-delay: 2.5s; }
+
+  /* Calibration: each "after" value rolls over the old one, then the
+     review is stamped */
+  .is-armed .diff td[data-was]::before {
+    content: attr(data-was);
+    position: absolute;
+    right: 0.2rem;
+    top: 0.55rem;
+    color: var(--color-text-muted);
+    animation: demo-roll-out 0.4s var(--ease-out-soft) both var(--play);
+  }
+  .is-armed .diff ins {
+    animation:
+      demo-roll-in 0.4s var(--ease-out-soft) both var(--play),
+      demo-changed 0.9s ease both var(--play);
+  }
+  .is-armed .diff tr:nth-child(1) td[data-was]::before { animation-delay: 0.6s; }
+  .is-armed .diff tr:nth-child(2) td[data-was]::before { animation-delay: 0.9s; }
+  .is-armed .diff tr:nth-child(3) td[data-was]::before { animation-delay: 1.2s; }
+  .is-armed .diff tr:nth-child(1) ins { animation-delay: 0.6s, 1s; }
+  .is-armed .diff tr:nth-child(2) ins { animation-delay: 0.9s, 1.3s; }
+  .is-armed .diff tr:nth-child(3) ins { animation-delay: 1.2s, 1.6s; }
+  .is-armed .diff .ok {
+    transform-origin: left center;
+    animation: demo-stamp 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 1.85s both var(--play);
+  }
+
+  /* Release: tests spin then pass one by one, the install button fills
+     like a progress bar and is ready */
+  .is-armed .release .new { animation: demo-appear 0.4s ease 0.1s both var(--play); }
+  .is-armed .release .rows li:nth-child(1) { --t: 0.6s; }
+  .is-armed .release .rows li:nth-child(2) { --t: 1s; }
+  .is-armed .release .rows li:nth-child(3) { --t: 1.4s; }
+  .is-armed .release .rows b {
+    animation: demo-waiting 0.25s ease var(--t) both var(--play);
+  }
+  .is-armed .release .rows b::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 0.9em;
+    height: 0.9em;
+    margin: auto;
+    border: 2px solid var(--color-border-strong);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation:
+      demo-spin 0.7s linear infinite var(--play),
+      demo-gone 0.01s linear var(--t) both var(--play);
+  }
+  .is-armed .release .install {
+    animation:
+      demo-ready 0.01s linear 2.6s both var(--play),
+      demo-nudge 0.45s var(--ease-out-soft) 2.7s both var(--play);
+  }
+  .is-armed .release .install::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-accent);
+    transform-origin: left;
+    animation: demo-progress 1s cubic-bezier(0.45, 0, 0.3, 1) 1.6s both var(--play);
   }
 
   /* ---------------------------------------------------------------

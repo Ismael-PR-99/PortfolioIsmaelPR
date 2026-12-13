@@ -8,7 +8,7 @@ const { lang = 'es' } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section id="stack" class="stack-section">
+<section id="stack" class="stack-section" data-band="2">
   <div class="container">
     <header class="section-head">
       <h2 class="section-title">{t('stack.title')}</h2>
@@ -66,11 +66,17 @@ const t = useTranslations(lang);
     line-height: 1.4;
   }
 
-  /* AI and security lead the list: filled chips */
+  /* AI and security lead the list as filled chips: mustard for AI, the
+     security green for security */
   .stack-list > div:nth-child(-n + 2) dd span {
     border-color: transparent;
     background: var(--color-mustard);
     color: #2a1a12;
+  }
+
+  .stack-list > div:nth-child(2) dd span {
+    background: var(--color-green-block);
+    color: var(--color-on-green);
   }
 
   @media (max-width: 640px) {

@@ -32,7 +32,7 @@ function badgeLabel(badge: string, l: Lang): string {
 }
 ---
 
-<section id="timeline" class="timeline-section">
+<section id="timeline" class="timeline-section" data-band="1">
   <div class="container">
     <header class="section-head">
       <h2 class="section-title">{t('timeline.title')}</h2>
@@ -62,6 +62,7 @@ function badgeLabel(badge: string, l: Lang): string {
         {
           timeline.map((item) => (
             <li class={`entry ${item.current ? 'is-current' : ''}`} data-type={item.type}>
+              <span class="entry-bean" aria-hidden="true" />
               <div class="entry-rail">
                 <time class="entry-date">
                   {lang === 'en' && item.dateStartEn ? item.dateStartEn : item.dateStart}
@@ -110,13 +111,59 @@ function badgeLabel(badge: string, l: Lang): string {
 </section>
 
 <script>
+  const tabs = document.querySelector<HTMLElement>('.filter-tabs');
   const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
   const entries = document.querySelectorAll<HTMLElement>('.entry');
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
+  // The active filter's pill slides between options: its box is a clip-path
+  // over the whole control (see .has-pill in the styles)
+  function placePill() {
+    const btn = tabs?.querySelector<HTMLButtonElement>('.filter-btn.active');
+    if (!tabs || !btn) return;
+    tabs.style.setProperty('--pill-l', `${btn.offsetLeft}px`);
+    tabs.style.setProperty('--pill-t', `${btn.offsetTop}px`);
+    tabs.style.setProperty('--pill-r', `${tabs.clientWidth - btn.offsetLeft - btn.offsetWidth}px`);
+    tabs.style.setProperty('--pill-b', `${tabs.clientHeight - btn.offsetTop - btn.offsetHeight}px`);
+  }
+
+  if (tabs) {
+    placePill();
+    tabs.classList.add('has-pill');
+    new ResizeObserver(placePill).observe(tabs);
+    document.fonts?.ready.then(placePill);
+  }
+
+  // Filtering moves the entries that stay to their new place and fades in
+  // the ones that appear (FLIP: measure, change, play the difference)
   function applyFilter(filter: string) {
+    const before = new Map<HTMLElement, number>();
     entries.forEach((entry) => {
-      const show = filter === 'all' || entry.dataset.type === filter;
-      entry.hidden = !show;
+      if (!entry.hidden) before.set(entry, entry.getBoundingClientRect().top);
+      entry.getAnimations().forEach((animation) => animation.cancel());
+    });
+
+    entries.forEach((entry) => {
+      entry.hidden = !(filter === 'all' || entry.dataset.type === filter);
+    });
+
+    if (!motion.matches) return;
+    let order = 0;
+    entries.forEach((entry) => {
+      if (entry.hidden) return;
+      const from = before.get(entry);
+      const to = entry.getBoundingClientRect().top;
+      if (from === undefined) {
+        entry.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], {
+          duration: 420,
+          delay: 80 + order++ * 60,
+          easing: ease,
+          fill: 'backwards',
+        });
+      } else if (Math.abs(from - to) > 1) {
+        entry.animate([{ transform: `translateY(${from - to}px)` }, { transform: 'none' }], { duration: 460, easing: ease });
+      }
     });
   }
 
@@ -127,6 +174,7 @@ function badgeLabel(badge: string, l: Lang): string {
       b.setAttribute('tabindex', b === btn ? '0' : '-1');
     });
     btn.focus();
+    placePill();
     applyFilter(btn.dataset.filter ?? 'all');
   }
 
@@ -189,15 +237,46 @@ function badgeLabel(badge: string, l: Lang): string {
     color: var(--color-bg);
   }
 
+  /* With JS the active background becomes one pill that slides: a layer
+     over the whole control, clipped to the active button's box */
+  .filter-tabs {
+    position: relative;
+  }
+
+  .filter-tabs.has-pill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-text);
+    clip-path: inset(var(--pill-t) var(--pill-r) var(--pill-b) var(--pill-l) round 999px);
+    transition: clip-path 420ms var(--ease-out-soft);
+    pointer-events: none;
+  }
+
+  .filter-tabs.has-pill .filter-btn {
+    position: relative;
+  }
+
+  /* the label turns light as the pill arrives under it */
+  .filter-tabs.has-pill .filter-btn.active {
+    background: transparent;
+    transition-delay: 0s, 60ms;
+  }
+
   /* ---------------------------------------------------------------
      Entries: a ledger, dates on the left, the story on the right
   --------------------------------------------------------------- */
   .timeline-list {
+    /* where the ledger's margin rule runs: between dates and stories */
+    --rule-x: 12rem;
+    --bean-top: 1.85rem;
+    position: relative;
     list-style: none;
     border-top: 2px solid var(--color-text);
   }
 
   .entry {
+    position: relative;
     display: grid;
     grid-template-columns: 11rem minmax(0, 1fr);
     gap: 0.75rem 2rem;
@@ -270,7 +349,7 @@ function badgeLabel(badge: string, l: Lang): string {
     gap: 0.4rem;
     font-size: 0.8125rem;
     font-weight: 700;
-    color: var(--color-accent);
+    color: var(--color-green);
   }
 
   .current-dot {
@@ -315,10 +394,113 @@ function badgeLabel(badge: string, l: Lang): string {
     color: var(--color-text-muted);
   }
 
+  /* ---------------------------------------------------------------
+     Margin rule and coffee beans. Where scroll-driven animations exist,
+     the rule is inked down to the middle of the screen as you read and
+     each bean roasts when the ink reaches it; the bean of what I am doing
+     now is still green. Without that support, without motion or on paper
+     the rule is fully inked and every bean roasted.
+  --------------------------------------------------------------- */
+  #timeline-list {
+    view-timeline: --ledger block;
+  }
+
+  .entry {
+    view-timeline: --entry block;
+  }
+
+  .timeline-list::before,
+  .timeline-list::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--rule-x);
+    width: 2px;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+
+  .timeline-list::before {
+    background: var(--color-border);
+  }
+
+  .timeline-list::after {
+    background: var(--color-text);
+    transform-origin: top;
+  }
+
+  .entry-bean {
+    --bean: var(--color-cocoa);
+    position: absolute;
+    top: var(--bean-top);
+    left: var(--rule-x);
+    z-index: 1;
+    width: 0.9rem;
+    height: 1.25rem;
+    translate: -50% 0;
+    rotate: 28deg;
+    border-radius: 50%;
+    background: var(--bean);
+    /* the rule stops short of the bean */
+    box-shadow: 0 0 0 3px var(--color-bg);
+  }
+
+  :global(html[data-theme='dark']) .entry-bean {
+    --bean: var(--color-caramel);
+  }
+
+  .entry.is-current .entry-bean {
+    --bean: var(--color-green);
+  }
+
+  /* the crease down the middle */
+  .entry-bean::before {
+    content: '';
+    position: absolute;
+    top: 14%;
+    bottom: 14%;
+    left: 36%;
+    width: 34%;
+    border-left: 2px solid var(--color-bg);
+    border-radius: 50%;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .timeline-list::after {
+        animation: ledger-ink linear both;
+        animation-timeline: --ledger;
+        animation-range: cover 50vh cover calc(100% - 50vh);
+      }
+
+      .entry-bean {
+        animation: bean-roast linear both;
+        animation-timeline: --entry;
+        animation-range: cover calc(50vh + var(--bean-top) - 0.4rem) cover calc(50vh + var(--bean-top) + 0.8rem);
+      }
+    }
+  }
+
+  @keyframes ledger-ink {
+    from { transform: scaleY(0); }
+  }
+
+  /* pale until the ink reaches it, then roasted */
+  @keyframes bean-roast {
+    from { background-color: color-mix(in srgb, var(--bean) 30%, var(--color-bg)); scale: 0.8; }
+    60% { scale: 1.15; }
+  }
+
   @media (max-width: 860px) {
+    .timeline-list {
+      --rule-x: 0.55rem;
+      --bean-top: 1.6rem;
+    }
     .entry {
       grid-template-columns: minmax(0, 1fr);
       padding-block: 1.5rem;
+      padding-left: 2.1rem;
     }
     .entry-rail {
       flex-direction: row;

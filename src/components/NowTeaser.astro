@@ -34,8 +34,11 @@ const href = getNowPath(lang);
 </section>
 
 <style>
+  /* The card bridges the page and the first band below it: its lower half
+     already sits on the Trayectoria band */
   .now-teaser {
     padding-block: clamp(1rem, 3vw, 2rem) 0;
+    background: linear-gradient(transparent 58%, var(--band-1) 58%);
   }
 
   /* The contrast block of the page: cocoa on café con leche, latte on

@@ -150,5 +150,41 @@ const jsonLd = {
     </main>
     <Footer lang={lang} />
 
+    <script>
+      // Play on view (see global.css): every [data-play] block animates once
+      // when its trigger ([data-play-trigger] inside it, or the block itself)
+      // is half in view, or fills half the screen if it is taller than that.
+      // Blocks with data-play-loop also carry ambient loops (drips, steam):
+      // they stay observed and get .is-awake only while on screen.
+      // Nothing is armed with reduced motion or without IntersectionObserver,
+      // so those visitors see the final state.
+      const blocks = document.querySelectorAll<HTMLElement>('[data-play]');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (blocks.length && !reduced && 'IntersectionObserver' in window) {
+        const owner = new Map<Element, HTMLElement>();
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const block = owner.get(entry.target);
+              if (!block) continue;
+              const loops = block.hasAttribute('data-play-loop');
+              if (loops) block.classList.toggle('is-awake', entry.isIntersecting);
+              const screen = entry.rootBounds?.height ?? window.innerHeight;
+              const seen = entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= screen * 0.5;
+              if (!entry.isIntersecting || !seen) continue;
+              block.classList.add('is-playing');
+              if (!loops) io.unobserve(entry.target);
+            }
+          },
+          { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5] }
+        );
+        blocks.forEach((block) => {
+          const trigger = block.querySelector('[data-play-trigger]') ?? block;
+          owner.set(trigger, block);
+          block.classList.add('is-armed');
+          io.observe(trigger);
+        });
+      }
+    </script>
   </body>
 </html>
