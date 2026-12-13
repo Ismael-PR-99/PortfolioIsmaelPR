@@ -1,11 +1,14 @@
 ---
 // Calm smoke backdrop: soft, slowly rising wisps in the theme colours.
 // Raw WebGL on one fullscreen triangle, no bright folds: it should be felt
-// more than watched. With a mouse the steam parts softly around the
-// pointer. It stops drawing while the page's opaque bands cover it. Phones
-// get a single still frame (an animated fixed layer costs scroll
-// smoothness on iOS); reduced motion gets the still frame too; no WebGL
-// means no smoke.
+// more than watched. Morning light comes in through a window once the name
+// has filled (a lamp in the dark theme): the steam in its shafts glows, and
+// the light fades out once the hero scrolls away. With a mouse the steam parts
+// softly around the pointer. It stops drawing while the page's opaque bands
+// cover it. Phones get a still frame (an animated fixed layer costs scroll
+// smoothness on iOS), drawn after a short sunrise and redrawn only when the
+// light fades out or back; reduced motion gets still frames with the light
+// already in; no WebGL means no smoke.
 ---
 
 <canvas id="smoke" aria-hidden="true"></canvas>
@@ -28,6 +31,8 @@
     uniform float u_lift;
     uniform vec2  u_mouse;
     uniform float u_push;
+    uniform float u_sun;
+    uniform float u_glow;
 
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 
@@ -44,6 +49,35 @@
       return v;
     }
 
+    // 1 inside a band of half-width w around c, soft edges
+    float shaft(float x, float c, float w) { return 1.0 - smoothstep(w * 0.2, w, abs(x - c)); }
+
+    // Light theme: low morning sun through a window up and to the right; its
+    // parallel shafts cross the whole hero diagonally, with the panes' soft
+    // shadows between them, and swing into place as u_sun rises. Dark theme:
+    // a warm lamp hanging above the photo.
+    // x: how lit the point is; y: how far the light reaches there.
+    vec2 windowLight(vec2 P, float aspect) {
+      float swing = (1.0 - u_sun) * 0.45;
+      vec2 dir = normalize(vec2(-1.0, -0.72 - swing));
+      vec2 nrm = vec2(-dir.y, dir.x);
+      vec2 d = P - vec2(aspect + 0.1, 1.15);
+      float across = dot(d, nrm);
+      float along = dot(d, dir);
+      float drift = 0.012 * sin(u_time * 0.21);
+      float sun = shaft(across, -0.36 + drift, 0.07) * 0.8
+                + shaft(across, -0.17 + drift, 0.09)
+                + shaft(across, 0.01 + drift, 0.06) * 0.9
+                + shaft(across, 0.17 + drift, 0.1)
+                + shaft(across, 0.36 + drift, 0.055) * 0.75;
+      float reach = smoothstep(-0.05, 0.35, along) * (1.0 - smoothstep(0.9, 2.3, along))
+                  * (1.0 - smoothstep(0.38, 0.58, abs(across)));
+      vec2 L = P - vec2(aspect * 0.72, 1.1);
+      float cone = (1.0 - smoothstep(0.12, 0.55, abs(atan(L.x, -L.y)))) * (1.0 - smoothstep(0.15, 1.5, length(L)));
+      float pool = 1.0 - smoothstep(0.2, 1.7, length(L));
+      return mix(vec2(min(sun, 1.0) * reach, reach), vec2(cone, pool), u_dark);
+    }
+
     void main() {
       vec2 uv = gl_FragCoord.xy / u_res.xy;
       // u_lift (touch screens only): the bottom share of the layer that fades
@@ -51,6 +85,8 @@
       // The picture is drawn above the fade, thick smoke included.
       float fade = u_lift > 0.0 ? smoothstep(0.0, u_lift, uv.y) : 1.0;
       uv.y = (uv.y - u_lift) / (1.0 - u_lift);
+      vec2 uv0 = uv;
+      float pa = u_res.x / (u_res.y * (1.0 - u_lift));
 
       // Mouse only: sample the field nearer the pointer, so the smoke around
       // it is pushed outward, and thin it there (u_push eases in and out)
@@ -83,18 +119,30 @@
       float sides = mix(0.65, 1.0, smoothstep(0.15, 0.55, abs(uv.x - 0.5)));
       float strength = mix(0.42, 0.32, u_dark);
       float alpha = clamp(wisp * base * sides * strength, 0.0, 1.0) * fade * (1.0 - 0.6 * near);
-      gl_FragColor = vec4(col * alpha, alpha);
+
+      // Window light: steam inside a shaft glows, lighter, warmer and a
+      // little denser. It breathes very slowly, like clouds passing.
+      vec2 light = windowLight(vec2(uv0.x * pa, uv0.y), pa);
+      float room = u_sun * u_glow * (0.86 + 0.14 * sin(u_time * 0.31));
+      float lit = light.x * room;
+      col = mix(col, mix(vec3(0.97, 0.75, 0.38), vec3(0.99, 0.86, 0.64), u_dark), lit * 0.55);
+      alpha = min(1.0, alpha * (1.0 + lit * mix(0.6, 0.9, u_dark)));
+
+      // The air itself, under the steam. Light theme: the panes' soft
+      // shadows between the shafts and a golden tint inside them. Dark
+      // theme: a warm pool of light under the lamp.
+      float reach = light.y * room * fade;
+      float shadeA = reach * (1.0 - light.x) * 0.12 * (1.0 - u_dark);
+      float sunA = reach * light.x * mix(0.12, 0.14, u_dark);
+      vec3 air = vec3(0.36, 0.22, 0.13) * shadeA + mix(vec3(0.95, 0.72, 0.34), vec3(0.88, 0.66, 0.43), u_dark) * sunA;
+      gl_FragColor = vec4(col * alpha + air * (1.0 - alpha), alpha + (shadeA + sunA) * (1.0 - alpha));
     }
   `;
 
-  function compile(gl: WebGLRenderingContext, type: number, src: string) {
+  function shader(gl: WebGLRenderingContext, type: number, src: string) {
     const sh = gl.createShader(type)!;
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      console.warn('[smoke] shader failed:', gl.getShaderInfoLog(sh));
-      return null;
-    }
     return sh;
   }
 
@@ -104,14 +152,33 @@
       canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
     if (!gl) return;
 
-    const vs = compile(gl, gl.VERTEX_SHADER, VERT);
-    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return;
+    // Asking for a compile or link status waits until the driver has built
+    // the program, which blocks the page for tens of milliseconds on a cold
+    // load. With KHR_parallel_shader_compile it is built in the background:
+    // poll the non-blocking completion flag and only then read the status.
+    const vs = shader(gl, gl.VERTEX_SHADER, VERT);
+    const fs = shader(gl, gl.FRAGMENT_SHADER, FRAG);
     const prog = gl.createProgram()!;
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    const whenLinked = () => {
+      if (parallel && !gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) {
+        requestAnimationFrame(whenLinked);
+        return;
+      }
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.warn('[smoke] shader failed:', gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(prog));
+        return;
+      }
+      start(gl, prog);
+    };
+    whenLinked();
+  }
+
+  function start(gl: WebGLRenderingContext, prog: WebGLProgram) {
+    if (!canvas) return;
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -127,6 +194,8 @@
     const uLift = gl.getUniformLocation(prog, 'u_lift');
     const uMouse = gl.getUniformLocation(prog, 'u_mouse');
     const uPush = gl.getUniformLocation(prog, 'u_push');
+    const uSun = gl.getUniformLocation(prog, 'u_sun');
+    const uGlow = gl.getUniformLocation(prog, 'u_glow');
     const setTheme = () => gl.uniform1f(uDark, document.documentElement.dataset.theme === 'dark' ? 1 : 0);
     setTheme();
 
@@ -153,6 +222,53 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
+    // Morning light: comes in over SUNRISE ms from now (u_sun) and fades out
+    // (u_glow) between a third of a screen and a screen of scroll
+    const SUNRISE = 1800;
+    const sunStart = performance.now();
+    const ease = (k: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
+    const glowAt = () => 1 - Math.min(1, Math.max(0, (window.scrollY / window.innerHeight - 0.35) / 0.65));
+    const setLight = (sun: number, glow: number) => {
+      gl.uniform1f(uSun, sun);
+      gl.uniform1f(uGlow, glow);
+    };
+
+    // Still mode (phones, reduced motion): the smoke doesn't drift, but a few
+    // short bursts are drawn: the sunrise on load (phones only) and the light
+    // fading out or back as the hero leaves or returns. Reduced motion jumps
+    // straight to the end of each.
+    const light = { sun: 0, glow: 1 };
+    let burstRaf = 0;
+    const burst = (sun: number, glow: number, ms: number) => {
+      cancelAnimationFrame(burstRaf);
+      const from = { ...light };
+      const t0 = performance.now();
+      const time0 = last;
+      const step = (now: number) => {
+        const k = ms > 0 && !reduced.matches ? Math.min(1, (now - t0) / ms) : 1;
+        light.sun = from.sun + (sun - from.sun) * ease(k);
+        light.glow = from.glow + (glow - from.glow) * ease(k);
+        setLight(light.sun, light.glow);
+        // the steam drifts a little while the light moves
+        drawAt(reduced.matches ? time0 : time0 + (k * ms) / 2000);
+        burstRaf = k < 1 ? requestAnimationFrame(step) : 0;
+      };
+      burstRaf = requestAnimationFrame(step);
+    };
+    let heroGone = glowAt() < 0.5;
+    window.addEventListener('scroll', () => {
+      if (!still()) return;
+      // the first scroll ends the sunrise at once: no animated layer while scrolling
+      if (burstRaf && light.sun < 1) burst(1, heroGone ? 0 : 1, 0);
+      if (!heroGone && window.scrollY > window.innerHeight * 0.8) {
+        heroGone = true;
+        burst(1, 0, 400);
+      } else if (heroGone && window.scrollY < window.innerHeight * 0.4) {
+        heroGone = false;
+        burst(1, 1, 400);
+      }
+    }, { passive: true });
+
     // The pointer, in the canvas's 0..1 space, followed with some lag; the
     // parting fades in while the mouse moves and out when it rests or leaves
     const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -178,6 +294,7 @@
       pointer.push += (pointer.target - pointer.push) * (pointer.target > pointer.push ? 0.06 : 0.025);
       gl.uniform2f(uMouse, pointer.x, pointer.y);
       gl.uniform1f(uPush, pointer.push);
+      setLight(ease((now - sunStart) / SUNRISE), glowAt());
       drawAt((now - start) / 1000);
       raf = requestAnimationFrame(frame);
     };
@@ -216,19 +333,43 @@
       if (resize() && !raf) drawAt(last);
     }, { passive: true });
     document.addEventListener('visibilitychange', sync);
-    reduced.addEventListener('change', () => (still() ? (pause(), drawAt(40)) : sync()));
+    reduced.addEventListener('change', () => {
+      if (!still()) return sync();
+      pause();
+      burst(1, heroGone ? 0 : 1, 0);
+    });
     window.addEventListener('themechange', () => {
       setTheme();
       if (!raf) drawAt(last);
     });
 
-    if (still()) drawAt(40);
-    else sync();
+    // 'sunrise' tells the hero's cat the light is coming in (Hero.astro)
+    if (still()) {
+      light.glow = heroGone ? 0 : 1;
+      // phones: the light comes in, then everything rests (no sunrise when
+      // the page opens already scrolled past the hero)
+      const rise = reduced.matches || heroGone ? 0 : SUNRISE;
+      burst(1, light.glow, rise);
+      if (rise) window.dispatchEvent(new Event('sunrise'));
+    } else {
+      sync();
+      window.dispatchEvent(new Event('sunrise'));
+    }
     canvas.classList.add('on');
   }
 
-  if ('requestIdleCallback' in window) requestIdleCallback(() => init(), { timeout: 1200 });
-  else setTimeout(init, 300);
+  // The steam and its light are the entrance's second beat: they start once
+  // the name has filled with coffee (Hero.astro). Creating the WebGL context
+  // while those letters repaint every frame took twice as long on a cold
+  // start (~260 ms against ~130), and getContext blocks the page meanwhile.
+  // Scroll-driven fills (the section titles) don't count; 2.5 s at most.
+  const begin = () => ('requestIdleCallback' in window ? requestIdleCallback(() => init(), { timeout: 1200 }) : setTimeout(init, 300));
+  requestAnimationFrame(() => {
+    const fills = (document.getAnimations?.() ?? [])
+      .filter((a) => (a as CSSAnimation).animationName === 'liquid-fill' && a.timeline === document.timeline)
+      .map((a) => a.finished.catch(() => undefined));
+    Promise.race([Promise.all(fills), new Promise((done) => setTimeout(done, 2500))]).then(begin);
+  });
 </script>
 
 <style>

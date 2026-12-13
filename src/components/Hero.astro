@@ -53,7 +53,7 @@ const lines = [[first], rest].map((words) =>
                 {words.map((letters, w) => (
                   <>
                     <span class="name-word">
-                      {letters.map(({ char, i }) => <span class="letter" style={`--l: ${i}`}>{char}</span>)}
+                      {letters.map(({ char, i }) => <span class="letter liquid" style={`--l: ${i}`}>{char}</span>)}
                     </span>
                     {w < words.length - 1 && ' '}
                   </>
@@ -136,22 +136,39 @@ const lines = [[first], rest].map((words) =>
   </div>
 </section>
 
+<script>
+  // The cat asleep on the photo stretches once as the morning light comes in
+  // (Smoke.astro fires 'sunrise' as it starts), then curls up again. Poses
+  // blend in Cat.astro.
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.addEventListener('sunrise', () => {
+      window.setTimeout(() => {
+        const cats = document.querySelectorAll<HTMLElement>('.portrait .cat');
+        cats.forEach((cat) => (cat.dataset.state = 'stretch'));
+        window.setTimeout(() => cats.forEach((cat) => (cat.dataset.state = 'sleep')), 1700);
+      }, 1100);
+    }, { once: true });
+  }
+</script>
+
 <style>
   /* ---------------------------------------------------------------
-     One orchestrated moment, about 1.5 s, once: the copy rises in a short
-     stagger, the name's letters land one after another, the highlighter
-     paints the role, the mustard block slides out from behind the photo
-     and the results print like tickets. Pure CSS, so there is never a blank
-     hero without JS; reduced motion skips straight to the end (global.css).
+     One orchestrated moment, about 2 s, once: the copy rises in a short
+     stagger, the name's letters land as outlines and fill with coffee one
+     after another like a row of cups (liquid-fill, global.css), the
+     highlighter paints the role, the mustard block slides out from behind
+     the photo and the results print like tickets. Pure CSS, so there is
+     never a blank hero without JS; reduced motion skips to the end.
   --------------------------------------------------------------- */
   @keyframes hero-rise {
     from { opacity: 0; transform: translateY(18px); }
     to { opacity: 1; transform: none; }
   }
 
+  /* no opacity: the outline is there from the first frame */
   @keyframes letter-in {
-    from { opacity: 0; transform: translateY(0.4em); }
-    to { opacity: 1; transform: none; }
+    from { transform: translateY(0.3em); }
+    to { transform: none; }
   }
 
   @keyframes mark-paint {
@@ -189,8 +206,9 @@ const lines = [[first], rest].map((words) =>
 
   .letter {
     display: inline-block;
-    animation: letter-in 0.6s var(--ease-out-soft) both;
-    animation-delay: calc(120ms + var(--l) * 30ms);
+    animation:
+      letter-in 0.6s var(--ease-out-soft) calc(120ms + var(--l) * 30ms) both,
+      liquid-fill 0.8s cubic-bezier(0.45, 0, 0.25, 1) calc(320ms + var(--l) * 50ms) both;
   }
 
   .hero-role .mark {
