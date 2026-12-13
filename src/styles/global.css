@@ -65,6 +65,11 @@
   --color-mustard: #f1be4b;
   --color-caramel: #e8913a;
   --color-cocoa: #3e2a21;
+  /* The one cool colour: the green of 70s café tiles. It means security and
+     every "OK" state (available, pass, approved). 6.5:1 on the page. */
+  --color-green: #1f5f4f;
+  --color-green-block: #1f5f4f;
+  --color-on-green: #f6eedf;
 
   --font-display: 'Cafe Brasil', 'Fraunces Variable', Georgia, serif;
   --font-body: 'DM Sans Variable', system-ui, sans-serif;
@@ -107,8 +112,13 @@
   --color-on-band-muted: #e2cfb9;
   --color-band-accent: var(--color-mustard);
   --btn-outline: var(--color-text);
+  --btn-shadow: var(--color-text);
   --shadow-photo: 0 30px 60px -32px #3e2a2166;
   --grain-opacity: 0.05;
+  /* Morning to night down the home page: latte bands, then cocoa */
+  --band-1: #efe3cc;
+  --band-2: #e6d3b6;
+  --band-night: #3e2a21;
 
   /* Older names still used by a few components */
   --color-accent-solid: var(--color-cta);
@@ -148,9 +158,110 @@ html[data-theme='dark'] {
   --color-on-band-muted: #594034;
   --color-band-accent: #9a3f12;
   --btn-outline: var(--color-cta);
+  --btn-shadow: #120c08;
   --shadow-photo: 0 30px 60px -30px #000000b3;
   --shadow-card: 0 16px 34px -22px #00000099;
   --grain-opacity: 0.07;
+
+  --color-green: #7cc4ae;
+  --color-green-block: #1e4a40;
+  --color-on-green: #f8eedf;
+
+  /* Night to morning: espresso bands, then latte at the bottom */
+  --band-1: #2f2119;
+  --band-2: #36261d;
+  --band-night: #e2cdae;
+}
+
+/* ---------------------------------------------------------------
+   Bands (home page). Each banded section redefines the surface tokens
+   locally, so everything inside adapts without per-component rules. The
+   night band takes the other theme's palette: cocoa on the light page,
+   latte on the dark one.
+--------------------------------------------------------------- */
+[data-band] {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+[data-band='1'] {
+  --color-bg: var(--band-1);
+  --color-bg-card: #e6d6bb;
+  --color-bg-sunken: #dfcdae;
+  --color-border: #d3bf9e;
+  --color-border-strong: #8a6c50;
+}
+
+[data-band='2'] {
+  --color-bg: var(--band-2);
+  --color-bg-elevated: #fbf3e6;
+  --color-bg-card: #ddc8a8;
+  --color-bg-sunken: #d6bf9c;
+  --color-border: #cdb592;
+  --color-border-strong: #7f6249;
+  --color-text-faint: #654b3d;
+}
+
+html[data-theme='dark'] [data-band='1'] {
+  --color-bg-elevated: #3f2d23;
+  --color-bg-card: #3a2a21;
+  --color-bg-sunken: #281b14;
+  --color-border: #523d30;
+  --color-border-strong: #93765f;
+}
+
+html[data-theme='dark'] [data-band='2'] {
+  --color-bg-elevated: #46332a;
+  --color-bg-card: #3f2d23;
+  --color-bg-sunken: #2c1f17;
+  --color-border: #5a4434;
+  --color-border-strong: #9c7f67;
+  --color-text-faint: #c7ac94;
+}
+
+[data-band='night'] {
+  --color-bg: var(--band-night);
+  --color-bg-elevated: #4b3529;
+  --color-bg-card: #47322a;
+  --color-bg-sunken: #33231b;
+  --color-text: #f8eedf;
+  --color-text-muted: #e2cfb9;
+  --color-text-faint: #d2b9a2;
+  --color-border: #5a4334;
+  --color-border-strong: #a08470;
+  --color-accent: #f1be4b;
+  --color-cta: #f0a253;
+  --color-cta-hover: #f5b678;
+  --color-band: #e9d6bb;
+  --color-on-band: #2a1a12;
+  --color-on-band-muted: #594034;
+  --color-band-accent: #9a3f12;
+  --color-green: #7cc4ae;
+  --color-green-block: #1e4a40;
+  --btn-outline: var(--color-cta);
+  --btn-shadow: #1a110c;
+}
+
+html[data-theme='dark'] [data-band='night'] {
+  --color-bg-elevated: #f3e6d3;
+  --color-bg-card: #d9c3a2;
+  --color-bg-sunken: #d4bb96;
+  --color-text: #2a1a12;
+  --color-text-muted: #594034;
+  --color-text-faint: #5e4537;
+  --color-border: #c9b08c;
+  --color-border-strong: #7f6249;
+  --color-accent: #8a3810;
+  --color-cta: #e8913a;
+  --color-cta-hover: #f0a253;
+  --color-band: #3e2a21;
+  --color-on-band: #f6eedf;
+  --color-on-band-muted: #e2cfb9;
+  --color-band-accent: #f1be4b;
+  --color-green: #1f5f4f;
+  --color-green-block: #1f5f4f;
+  --btn-outline: var(--color-text);
+  --btn-shadow: var(--color-text);
 }
 
 /* ---------------------------------------------------------------
@@ -319,7 +430,8 @@ section {
     var(--color-mustard) 55%,
     var(--color-mustard) 92%,
     transparent 92%
-  );
+  ) no-repeat;
+  background-size: 100% 100%;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   padding-inline: 0.12em;
@@ -327,29 +439,66 @@ section {
 }
 
 /* On espresso a band behind cream letters washes them out: the highlight
-   becomes a solid mustard label with dark text (9.7:1) */
+   becomes a solid mustard label with dark text (9.7:1). Still a gradient,
+   so the hero can paint it in from the left. */
 html[data-theme='dark'] .mark {
-  background: var(--color-mustard);
+  background: linear-gradient(var(--color-mustard), var(--color-mustard)) no-repeat;
+  background-size: 100% 100%;
   color: #2a1a12;
   padding-inline: 0.22em;
   margin-inline: -0.22em;
   border-radius: 0.2em;
 }
 
-/* Text links inside content: a thick caramel underline that darkens on hover */
+/* Text links inside content: a thick caramel underline that fills up behind
+   the words on hover, like coffee rising in a cup */
 .link {
   color: var(--color-text);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--color-cta);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.28em;
-  transition: text-decoration-color var(--transition-fast);
+  text-decoration: none;
+  background: linear-gradient(var(--color-cta), var(--color-cta)) 0 100% / 100% 3px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-bottom: 0.18em;
+  transition:
+    background-size var(--transition-base),
+    color var(--transition-fast);
 }
 
 @media (hover: hover) {
   .link:hover {
-    text-decoration-color: currentColor;
+    background-size: 100% 100%;
+    color: var(--color-on-cta);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Play on view. Blocks with data-play animate once when they come into
+   view: the script in BaseLayout adds .is-armed and then .is-playing.
+   Components declare their animations under .is-armed with var(--play) as
+   the play state, so they wait on their first frame until the block plays.
+   Without JS, with reduced motion or on paper nothing is armed, so every
+   block shows its final state. Ambient loops use var(--loop) instead: they
+   run only once the block has played and while it is on screen.
+--------------------------------------------------------------- */
+.is-armed {
+  --play: paused;
+  --loop: paused;
+}
+
+.is-armed.is-playing {
+  --play: running;
+}
+
+.is-armed.is-playing.is-awake {
+  --loop: running;
+}
+
+@media print {
+  .is-armed *,
+  .is-armed *::before,
+  .is-armed *::after {
+    animation: none !important;
   }
 }
 
@@ -375,11 +524,19 @@ html[data-theme='dark'] .mark {
     background-color var(--transition-fast),
     border-color var(--transition-fast),
     color var(--transition-fast),
-    transform var(--transition-fast);
+    box-shadow var(--transition-fast),
+    translate var(--transition-fast);
 }
 
 .btn svg {
   flex: none;
+}
+
+/* A solid offset shadow, like the print blocks: hovering lifts the button a
+   pixel and pressing sinks it into its shadow, like tamping coffee. */
+.btn-primary,
+.btn-secondary {
+  box-shadow: 3px 3px 0 var(--btn-shadow);
 }
 
 .btn-primary {
@@ -397,7 +554,11 @@ html[data-theme='dark'] .mark {
 
 @media (hover: hover) {
   .btn:hover {
-    transform: translateY(-2px);
+    translate: -1px -1px;
+  }
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    box-shadow: 4px 4px 0 var(--btn-shadow);
   }
   .btn-primary:hover {
     background: var(--color-cta-hover);
@@ -410,7 +571,8 @@ html[data-theme='dark'] .mark {
 }
 
 .btn:active {
-  transform: translateY(1px);
+  translate: 3px 3px;
+  box-shadow: 0 0 0 var(--btn-shadow);
 }
 
 /* ---------------------------------------------------------------

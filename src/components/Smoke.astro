@@ -1,9 +1,11 @@
 ---
 // Calm smoke backdrop: soft, slowly rising wisps in the theme colours.
-// Raw WebGL on one fullscreen triangle. No pointer or scroll reactions,
-// no bright folds: it should be felt more than watched. Phones get a single
-// still frame (an animated fixed layer costs scroll smoothness on iOS);
-// reduced motion gets the still frame too; no WebGL means no smoke.
+// Raw WebGL on one fullscreen triangle, no bright folds: it should be felt
+// more than watched. With a mouse the steam parts softly around the
+// pointer. It stops drawing while the page's opaque bands cover it. Phones
+// get a single still frame (an animated fixed layer costs scroll
+// smoothness on iOS); reduced motion gets the still frame too; no WebGL
+// means no smoke.
 ---
 
 <canvas id="smoke" aria-hidden="true"></canvas>
@@ -24,6 +26,8 @@
     uniform float u_time;
     uniform float u_dark;
     uniform float u_lift;
+    uniform vec2  u_mouse;
+    uniform float u_push;
 
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 
@@ -47,6 +51,14 @@
       // The picture is drawn above the fade, thick smoke included.
       float fade = u_lift > 0.0 ? smoothstep(0.0, u_lift, uv.y) : 1.0;
       uv.y = (uv.y - u_lift) / (1.0 - u_lift);
+
+      // Mouse only: sample the field nearer the pointer, so the smoke around
+      // it is pushed outward, and thin it there (u_push eases in and out)
+      float aspect = u_res.x / u_res.y;
+      vec2 toM = (uv - u_mouse) * vec2(aspect, 1.0);
+      float near = u_push * exp(-dot(toM, toM) * 22.0);
+      uv -= toM / (length(toM) + 0.001) / vec2(aspect, 1.0) * near * 0.08;
+
       vec2 p  = uv * vec2(u_res.x / (u_res.y * (1.0 - u_lift)), 1.0) * 1.6;
       float t = u_time * 0.035;
 
@@ -70,7 +82,7 @@
       float base  = mix(1.0, 0.55, clamp(uv.y, 0.0, 1.0));
       float sides = mix(0.65, 1.0, smoothstep(0.15, 0.55, abs(uv.x - 0.5)));
       float strength = mix(0.42, 0.32, u_dark);
-      float alpha = clamp(wisp * base * sides * strength, 0.0, 1.0) * fade;
+      float alpha = clamp(wisp * base * sides * strength, 0.0, 1.0) * fade * (1.0 - 0.6 * near);
       gl_FragColor = vec4(col * alpha, alpha);
     }
   `;
@@ -113,6 +125,8 @@
     const uTime = gl.getUniformLocation(prog, 'u_time');
     const uDark = gl.getUniformLocation(prog, 'u_dark');
     const uLift = gl.getUniformLocation(prog, 'u_lift');
+    const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+    const uPush = gl.getUniformLocation(prog, 'u_push');
     const setTheme = () => gl.uniform1f(uDark, document.documentElement.dataset.theme === 'dark' ? 1 : 0);
     setTheme();
 
@@ -132,15 +146,38 @@
     };
 
     const still = () => reduced.matches || touch.matches;
+    let last = 40;
     const drawAt = (seconds: number) => {
+      last = seconds;
       gl.uniform1f(uTime, seconds);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
+
+    // The pointer, in the canvas's 0..1 space, followed with some lag; the
+    // parting fades in while the mouse moves and out when it rests or leaves
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, push: 0, target: 0, moved: 0 };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !mouse.matches) return;
+      pointer.tx = e.clientX / window.innerWidth;
+      pointer.ty = 1 - e.clientY / window.innerHeight;
+      pointer.target = 1;
+      pointer.moved = performance.now();
+    }, { passive: true });
+    document.addEventListener('pointerout', (e) => {
+      if (!e.relatedTarget) pointer.target = 0;
+    });
 
     let raf = 0;
     let start = performance.now() - 40000; // start mid-flow, not from a blank field
     let frozenAt = 0;
     const frame = (now: number) => {
+      if (now - pointer.moved > 1800) pointer.target = 0;
+      pointer.x += (pointer.tx - pointer.x) * 0.08;
+      pointer.y += (pointer.ty - pointer.y) * 0.08;
+      pointer.push += (pointer.target - pointer.push) * (pointer.target > pointer.push ? 0.06 : 0.025);
+      gl.uniform2f(uMouse, pointer.x, pointer.y);
+      gl.uniform1f(uPush, pointer.push);
       drawAt((now - start) / 1000);
       raf = requestAnimationFrame(frame);
     };
@@ -150,24 +187,43 @@
       raf = requestAnimationFrame(frame);
     };
     const pause = () => {
+      if (!raf) return;
       cancelAnimationFrame(raf);
       raf = 0;
       frozenAt = performance.now();
     };
 
+    // Below the hero and projects the page is opaque bands: no point drawing
+    // smoke nobody can see. Runs only while an unbanded part is on screen.
+    let covered = false;
+    const sync = () => (!covered && !document.hidden ? play() : pause());
+    const open = document.querySelectorAll('main > :not([data-band])');
+    if (open.length && 'IntersectionObserver' in window) {
+      const visible = new Set<Element>();
+      const io = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        covered = visible.size === 0;
+        sync();
+      });
+      open.forEach((el) => io.observe(el));
+    }
+
     resize();
     window.addEventListener('resize', () => {
-      if (resize() && !raf) drawAt(40);
+      if (resize() && !raf) drawAt(last);
     }, { passive: true });
-    document.addEventListener('visibilitychange', () => (document.hidden ? pause() : play()));
-    reduced.addEventListener('change', () => (still() ? (pause(), drawAt(40)) : play()));
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', () => (still() ? (pause(), drawAt(40)) : sync()));
     window.addEventListener('themechange', () => {
       setTheme();
-      if (!raf) drawAt(40);
+      if (!raf) drawAt(last);
     });
 
     if (still()) drawAt(40);
-    else play();
+    else sync();
     canvas.classList.add('on');
   }
 

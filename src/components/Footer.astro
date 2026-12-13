@@ -10,9 +10,15 @@ const t = useTranslations(lang);
 const year = new Date().getFullYear();
 ---
 
-<footer class="footer">
+<footer class="footer" data-band="night" data-play data-play-loop>
   <div class="container footer-inner">
     <p class="footer-copy">
+      <svg class="footer-cup" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="cup-steam" d="M9 7.5c-1.2-1.4 1.2-2.2 0-3.6" />
+        <path class="cup-steam cup-steam-2" d="M13 7.5c-1.2-1.4 1.2-2.2 0-3.6" />
+        <path d="M4 10h13v4.5a5.5 5.5 0 0 1-5.5 5.5h-2A5.5 5.5 0 0 1 4 14.5z" />
+        <path d="M17 11.5h1.5a2.5 2.5 0 0 1 0 5h-1.9" />
+      </svg>
       © {year} {PROFILE.name}. {t('footer.built')}
       <a href="https://astro.build" target="_blank" rel="noopener noreferrer" class="footer-link">
         Astro
@@ -40,7 +46,6 @@ const year = new Date().getFullYear();
     z-index: 1;
     border-top: 1px solid var(--color-border);
     padding: 2rem 0 calc(2rem + env(safe-area-inset-bottom));
-    margin-top: 4rem;
   }
 
   .footer-inner {
@@ -54,6 +59,38 @@ const year = new Date().getFullYear();
   .footer-copy {
     font-size: 0.9375rem;
     color: var(--color-text-muted);
+  }
+
+  /* A small cup still steaming at the end of the page; the steam moves
+     only while the footer is on screen */
+  .footer-cup {
+    display: inline-block;
+    margin-right: 0.4rem;
+    vertical-align: -0.3em;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cup-steam {
+    opacity: 0.7;
+  }
+
+  .footer.is-armed .cup-steam {
+    animation: cup-steam 2.8s ease-in-out infinite both var(--loop);
+  }
+
+  .footer.is-armed .cup-steam-2 {
+    animation-delay: 1.4s;
+  }
+
+  @keyframes cup-steam {
+    0% { opacity: 0; transform: translateY(2px); }
+    40% { opacity: 0.85; }
+    100% { opacity: 0; transform: translateY(-3px); }
   }
 
   @media (max-width: 640px) {

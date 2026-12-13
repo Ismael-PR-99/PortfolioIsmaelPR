@@ -1,8 +1,10 @@
 ---
 // A café con leche being poured, drawn for the contrast block it sits on
 // (cocoa in the light theme, latte in the dark one): outlines follow the
-// text colour of that block. Loops gently; with reduced motion it shows
-// the full cup, still.
+// text colour of that block. It pours once when the contact section comes
+// into view (play on view, see global.css), then only the steam moves,
+// while the section is on screen. Without JS or with reduced motion it
+// shows the full cup, still.
 import { type Lang } from '@i18n/ui';
 interface Props { lang?: Lang; }
 const { lang = 'es' } = Astro.props;
@@ -91,52 +93,53 @@ const es = lang === 'es';
     rotate: -2deg;
   }
 
-  /* Pour cycle (6 s): the stream runs, the cup fills, the stream stops,
-     the full cup rests a moment, then it empties for the next round. */
+  /* Final state: the cup is full, the stream has stopped, steam rises */
   .stream {
     stroke-dasharray: 100 100;
-    animation: stream 6s ease-in-out infinite;
+    stroke-dashoffset: -100;
   }
 
   .fill {
-    animation: fill 6s ease-in-out infinite;
-  }
-
-  @keyframes stream {
-    0%, 4%   { stroke-dashoffset: 100; opacity: 1; }
-    14%      { stroke-dashoffset: 0; }
-    66%      { stroke-dashoffset: 0; opacity: 1; }
-    74%      { stroke-dashoffset: -100; opacity: 1; }
-    75%, 100% { stroke-dashoffset: -100; opacity: 0; }
-  }
-
-  @keyframes fill {
-    0%, 12% { transform: translateY(36px); }
-    70%     { transform: translateY(6px); }
-    90%     { transform: translateY(6px); opacity: 1; }
-    99%     { transform: translateY(6px); opacity: 0; }
-    100%    { transform: translateY(36px); opacity: 0; }
+    transform: translateY(6px);
   }
 
   .steam {
-    opacity: 0;
-    animation: steam 6s ease-in-out infinite;
+    opacity: 0.6;
   }
 
-  .steam.s2 {
-    animation-delay: 0.5s;
+  /* Played on view: the stream runs, the cup fills, the stream stops and
+     the steam starts to rise, then keeps rising while it is on screen */
+  :global(.is-armed) .stream {
+    animation: pour-stream 4.4s ease-in-out 0.4s both var(--play);
   }
 
-  @keyframes steam {
-    0%, 60% { opacity: 0; transform: translateY(4px); }
-    75%     { opacity: 0.7; }
-    95%     { opacity: 0; transform: translateY(-8px); }
-    100%    { opacity: 0; }
+  :global(.is-armed) .fill {
+    animation: pour-fill 4.4s ease-in-out 0.4s both var(--play);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .stream { animation: none; opacity: 0; }
-    .fill { animation: none; transform: translateY(6px); }
-    .steam { animation: none; opacity: 0.6; }
+  :global(.is-armed) .steam {
+    animation: pour-steam 3.2s ease-in-out 4.2s infinite both var(--loop);
+  }
+
+  :global(.is-armed) .steam.s2 {
+    animation-delay: 4.8s;
+  }
+
+  @keyframes pour-stream {
+    0%, 4% { stroke-dashoffset: 100; }
+    16% { stroke-dashoffset: 0; }
+    80% { stroke-dashoffset: 0; }
+    96%, 100% { stroke-dashoffset: -100; }
+  }
+
+  @keyframes pour-fill {
+    0%, 14% { transform: translateY(36px); }
+    86%, 100% { transform: translateY(6px); }
+  }
+
+  @keyframes pour-steam {
+    0% { opacity: 0; transform: translateY(4px); }
+    40% { opacity: 0.7; }
+    100% { opacity: 0; transform: translateY(-8px); }
   }
 </style>
