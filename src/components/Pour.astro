@@ -1,41 +1,71 @@
 ---
-// A café con leche being poured, drawn for the contrast block it sits on
-// (cocoa in the light theme, latte in the dark one): outlines follow the
-// text colour of that block. It pours once when the contact section comes
-// into view (play on view, see global.css), then only the steam moves,
-// while the section is on screen. Without JS or with reduced motion it
-// shows the full cup, still.
+// Café con leche, poured on view: a glass jug tilts over a glass and pours.
+// Light theme: milk into coffee; dark theme the other way round, coffee into
+// milk. The jug's level drops while the glass fills and turns café con
+// leche, and both surfaces ripple while they move. The liquid in the jug
+// stays level as the jug tilts: it is drawn upright and clipped by the tilted
+// glass. Outlines take the ink of the block it sits on (the CV card), so it
+// reads on either theme. It plays when the figure itself is in view, then
+// only the steam moves, while on screen. Without JS or with reduced motion it
+// shows the end: the jug a third full, the glass full, steam rising.
 import { type Lang } from '@i18n/ui';
 interface Props { lang?: Lang; }
 const { lang = 'es' } = Astro.props;
 const es = lang === 'es';
+
+// A liquid surface: a crest, then n smooth half-waves of the same width
+const ripple = (n: number, half: number) => `t${half} 0`.repeat(n);
+const JUG = 'M58 60h37l5-2.5-3 6.5v44a8 8 0 0 1-8 8H66a8 8 0 0 1-8-8z';
+const GLASS = 'M110.8 104l4.2 50q.4 3 3.5 3h33q3.1 0 3.5-3l4.2-50z';
+const STREAM = 'M100.5 58C105 64 114 82 120 152';
 ---
 
-<figure class="pour" aria-hidden="true">
-  <svg viewBox="0 0 200 160" width="200" height="160">
+<figure class="pour" aria-hidden="true" data-play data-play-loop>
+  <svg viewBox="0 0 200 172" width="200" height="172">
     <defs>
-      <clipPath id="pour-cup"><path d="M62 97h52v16a19 19 0 0 1-19 19H81a19 19 0 0 1-19-19z" /></clipPath>
+      <clipPath id="pour-jug"><path d={JUG} /></clipPath>
+      <clipPath id="pour-glass"><path d={GLASS} /></clipPath>
     </defs>
-    <!-- coffee pot, tilted, spout at (97,62) -->
-    <g class="pot" transform="translate(97 62) rotate(-38)">
-      <path d="M0 0l11-3v8z" />
-      <path d="M9 -6h40v40a10 10 0 0 1-10 10H19a10 10 0 0 1-10-10z" />
-      <rect class="pot-trim" x="7" y="-11" width="44" height="6" rx="3" />
-      <rect class="pot-trim" x="25" y="-16" width="8" height="6" rx="2" />
-      <path class="pot-handle" d="M49 2h5a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8h-5" fill="none" stroke-width="4.5" />
+
+    <!-- the stream, outlined so it reads on either block; the glass's
+         liquid covers the part that has already gone in -->
+    <g class="stream">
+      <path class="stream-edge" d={STREAM} pathLength="100" />
+      <path class="stream-core" d={STREAM} pathLength="100" />
     </g>
-    <path class="stream" d="M96.5 63Q92 84 88 130" fill="none" stroke-width="3.4" stroke-linecap="round" pathLength="100" />
-    <g clip-path="url(#pour-cup)">
-      <g class="fill">
-        <rect x="58" y="96" width="60" height="40" fill="#c8925e" />
-        <rect x="58" y="96" width="60" height="4" fill="#fff1dc" />
+
+    <!-- the glass on its saucer -->
+    <path class="tint" d={GLASS} />
+    <g clip-path="url(#pour-glass)">
+      <g class="glass-level">
+        <g class="glass-wave">
+          <path class="glass-liquid" d={`M96 0q4-1.8 8 0${ripple(11, 8)}V60H96z`} />
+          <path class="glass-foam" d={`M96 0q4-1.8 8 0${ripple(11, 8)}`} />
+        </g>
       </g>
     </g>
-    <path class="steam s1" d="M80 90c-3-4 3-6 0-10s3-6 0-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-    <path class="steam s2" d="M94 90c-3-4 3-6 0-10s3-6 0-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-    <path d="M60 95h56v18a21 21 0 0 1-21 21H81a21 21 0 0 1-21-21z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
-    <path d="M116 101h5a8 8 0 0 1 0 16h-6" fill="none" stroke="currentColor" stroke-width="2.6" />
-    <ellipse cx="88" cy="140" rx="40" ry="5" fill="none" stroke="currentColor" stroke-width="2.6" />
+    <path class="glint" d="M116.5 112l2.4 30" />
+    <path class="ink" d="M110 104l4.5 50.5q.5 3.5 4 3.5h33q3.5 0 4-3.5L160 104" />
+    <ellipse class="ink" cx="135" cy="162" rx="38" ry="4.5" />
+    <path class="steam s1" d="M128 98c-3-4 3-6 0-10s3-6 0-10" />
+    <path class="steam s2" d="M142 98c-3-4 3-6 0-10s3-6 0-10" />
+
+    <!-- the jug turns about its spout tip, so the stream never moves -->
+    <g class="jug">
+      <path class="tint" d={JUG} />
+      <g clip-path="url(#pour-jug)">
+        <g class="jug-upright">
+          <g class="jug-level">
+            <g class="jug-wave">
+              <path class="jug-liquid" d={`M10 0q5-1.6 10 0${ripple(13, 10)}V130H10z`} />
+            </g>
+          </g>
+        </g>
+      </g>
+      <path class="glint" d="M63.5 68v36" />
+      <path class="ink" d={JUG} />
+      <path class="ink" d="M58 68h-6a7 7 0 0 0-7 7v14a7 7 0 0 0 7 7h6" />
+    </g>
   </svg>
 
   <figcaption>{es ? '¿Un café y hablamos?' : 'Coffee and a chat?'}</figcaption>
@@ -43,45 +73,180 @@ const es = lang === 'es';
 
 <style>
   .pour {
-    /* pot body: light on the cocoa block, dark on the latte one */
-    --pot: #f6eedf;
-    --pot-trim: #e8913a;
-    --stream: #c8925e;
+    --ink: var(--color-on-band, var(--color-text));
+    /* light theme: milk poured into coffee */
+    --jug-liquid: #fffaf2;
+    --glass-from: #3a2116;
+    --glass-to: #c48a55;
+    --foam-from: #c98a4b;
+    --foam-to: #f6e5ca;
     display: grid;
     justify-items: center;
     gap: 0.35rem;
     margin: 0 0 1rem;
-    color: var(--color-on-band, var(--color-text));
+    color: var(--ink);
   }
 
+  /* dark theme: coffee poured into milk */
   :global(html[data-theme='dark']) .pour {
-    --pot: #3e2a21;
-    --pot-trim: #9a3f12;
-    --stream: #9a5f30;
+    --jug-liquid: #26150d;
+    --glass-from: #fff8ec;
+    --glass-to: #c8925e;
+    --foam-from: #fffaf2;
+    --foam-to: #f3dcbc;
   }
 
   .pour svg {
-    width: min(100%, 190px);
+    width: min(100%, 250px);
     height: auto;
     overflow: visible;
   }
 
-  .pot path,
-  .pot rect {
-    fill: var(--pot);
-  }
-
-  .pot .pot-trim {
-    fill: var(--pot-trim);
-  }
-
-  .pot .pot-handle {
+  .ink {
     fill: none;
-    stroke: var(--pot-trim);
+    stroke: var(--ink);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  .stream {
-    stroke: var(--stream);
+  .tint {
+    fill: var(--ink);
+    opacity: 0.08;
+  }
+
+  .glint {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.4;
+  }
+
+  .jug-liquid {
+    fill: var(--jug-liquid);
+  }
+
+  .glass-liquid {
+    fill: var(--glass-to);
+  }
+
+  .glass-foam {
+    fill: none;
+    stroke: var(--foam-to);
+    stroke-width: 2.4;
+  }
+
+  .stream path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: -100;
+  }
+
+  .stream-edge {
+    stroke: var(--ink);
+    stroke-width: 6.4;
+  }
+
+  .stream-core {
+    stroke: var(--jug-liquid);
+    stroke-width: 3.8;
+  }
+
+  .steam {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.55;
+  }
+
+  /* Both turns share the spout tip as their centre (user units) */
+  .jug,
+  .jug-upright {
+    transform-box: view-box;
+    transform-origin: 100px 57.5px;
+  }
+
+  /* Final state: the pour is over */
+  .jug { transform: rotate(14deg); }
+  .jug-upright { transform: rotate(-14deg); }
+  .jug-level { transform: translateY(92px); }
+  .glass-level { transform: translateY(110px); }
+
+  /* Played on view, 5.2 s: the jug tilts until the milk reaches the spout,
+     pours while tilting a little further as it empties, then rights itself;
+     the glass rises and changes colour while it pours. The jug's turn and
+     its liquid's counter-turn share offsets and easings, so the liquid stays
+     level. Then the steam rises, while on screen. */
+  .is-armed .jug { animation: jug-tilt 5.2s both var(--play); }
+  .is-armed .jug-upright { animation: jug-upright 5.2s both var(--play); }
+  .is-armed .jug-level { animation: jug-level 5.2s both var(--play); }
+  .is-armed .jug-wave { animation: ripple-jug 0.9s linear 6 both var(--play); }
+  .is-armed .glass-level { animation: glass-level 5.2s both var(--play); }
+  .is-armed .glass-wave { animation: ripple-glass 0.8s linear 6 both var(--play); }
+  .is-armed .glass-liquid { animation: glass-tone 5.2s both var(--play); }
+  .is-armed .glass-foam { animation: foam-tone 5.2s both var(--play); }
+  .is-armed .stream path { animation: stream 5.2s both var(--play); }
+  .is-armed .steam { animation: steam 3.2s ease-in-out 5s infinite both var(--loop); }
+  .is-armed .steam.s2 { animation-delay: 5.6s; }
+
+  @keyframes jug-tilt {
+    0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+    13% { transform: rotate(62deg); animation-timing-function: linear; }
+    76% { transform: rotate(76deg); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
+    92%, 100% { transform: rotate(14deg); }
+  }
+
+  @keyframes jug-upright {
+    0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+    13% { transform: rotate(-62deg); animation-timing-function: linear; }
+    76% { transform: rotate(-76deg); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
+    92%, 100% { transform: rotate(-14deg); }
+  }
+
+  @keyframes jug-level {
+    0% { transform: translateY(70px); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+    13% { transform: translateY(59px); animation-timing-function: linear; }
+    76% { transform: translateY(59px); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); }
+    92%, 100% { transform: translateY(92px); }
+  }
+
+  @keyframes glass-level {
+    0%, 16% { transform: translateY(136px); }
+    80%, 100% { transform: translateY(110px); }
+  }
+
+  @keyframes glass-tone {
+    0%, 16% { fill: var(--glass-from); }
+    80%, 100% { fill: var(--glass-to); }
+  }
+
+  @keyframes foam-tone {
+    0%, 16% { stroke: var(--foam-from); }
+    80%, 100% { stroke: var(--foam-to); }
+  }
+
+  @keyframes ripple-jug {
+    to { transform: translateX(-20px); }
+  }
+
+  @keyframes ripple-glass {
+    to { transform: translateX(-16px); }
+  }
+
+  @keyframes stream {
+    0%, 10.5% { stroke-dashoffset: 100; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+    16% { stroke-dashoffset: 0; }
+    75.5% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+    83%, 100% { stroke-dashoffset: -100; }
+  }
+
+  @keyframes steam {
+    0% { opacity: 0; transform: translateY(4px); }
+    40% { opacity: 0.7; }
+    100% { opacity: 0; transform: translateY(-8px); }
   }
 
   .pour figcaption {
@@ -91,55 +256,5 @@ const es = lang === 'es';
     line-height: 1.1;
     color: var(--color-band-accent, var(--color-accent));
     rotate: -2deg;
-  }
-
-  /* Final state: the cup is full, the stream has stopped, steam rises */
-  .stream {
-    stroke-dasharray: 100 100;
-    stroke-dashoffset: -100;
-  }
-
-  .fill {
-    transform: translateY(6px);
-  }
-
-  .steam {
-    opacity: 0.6;
-  }
-
-  /* Played on view: the stream runs, the cup fills, the stream stops and
-     the steam starts to rise, then keeps rising while it is on screen */
-  :global(.is-armed) .stream {
-    animation: pour-stream 4.4s ease-in-out 0.4s both var(--play);
-  }
-
-  :global(.is-armed) .fill {
-    animation: pour-fill 4.4s ease-in-out 0.4s both var(--play);
-  }
-
-  :global(.is-armed) .steam {
-    animation: pour-steam 3.2s ease-in-out 4.2s infinite both var(--loop);
-  }
-
-  :global(.is-armed) .steam.s2 {
-    animation-delay: 4.8s;
-  }
-
-  @keyframes pour-stream {
-    0%, 4% { stroke-dashoffset: 100; }
-    16% { stroke-dashoffset: 0; }
-    80% { stroke-dashoffset: 0; }
-    96%, 100% { stroke-dashoffset: -100; }
-  }
-
-  @keyframes pour-fill {
-    0%, 14% { transform: translateY(36px); }
-    86%, 100% { transform: translateY(6px); }
-  }
-
-  @keyframes pour-steam {
-    0% { opacity: 0; transform: translateY(4px); }
-    40% { opacity: 0.7; }
-    100% { opacity: 0; transform: translateY(-8px); }
   }
 </style>

@@ -361,8 +361,11 @@ code, kbd, samp {
   html {
     scroll-behavior: auto;
   }
+  /* Delays reset too: otherwise an entrance with a delay sits on its first
+     frame (often invisible) until the delay runs out, then pops in. */
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
@@ -407,6 +410,79 @@ section {
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--color-text);
+}
+
+/* ---------------------------------------------------------------
+   Liquid fill: text that fills with coffee from the bottom, crema bubbles
+   riding the surface. The hero name fills on load, the section titles with
+   the scroll. Before it fills the text is an outline, so it reads from the
+   first frame. At rest (--lvl 100%, no stroke) it paints exactly like plain
+   text, which is all you get when printing, in forced colours, with
+   reduced motion or where the animation never runs.
+   --lvl: liquid level (0% empty, 100% full); --wx moves the bubbles.
+--------------------------------------------------------------- */
+@property --lvl {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --wx {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --stroke {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .liquid {
+    --liquid: var(--color-text);
+    --crema: var(--color-caramel);
+    /* the resting values again, for a browser without @property: there an
+       unset --lvl would void the gradient and leave the text invisible */
+    --lvl: 100%;
+    --wx: 0px;
+    --stroke: 0px;
+    /* the painted area must cover accents and descenders, which overflow the
+       line box: padding grows it, the negative margin keeps the layout */
+    padding-block: 0.14em;
+    margin-block: -0.14em;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: var(--stroke) var(--liquid);
+    /* coffee on top of the bubbles, so only their upper halves show */
+    background-image:
+      linear-gradient(to top, var(--liquid) 0 var(--lvl), transparent 0),
+      radial-gradient(circle 0.11em at 50% calc(100% - var(--lvl)), var(--crema) 0 94%, transparent 100%);
+    background-size: 100% 100%, 0.24em 100%;
+    background-repeat: no-repeat, repeat-x;
+    background-position: 0 0, var(--wx) 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+@keyframes liquid-fill {
+  0% { --lvl: 0%; --wx: 0px; --stroke: 0.022em; }
+  85% { --stroke: 0.022em; }
+  100% { --lvl: 100%; --wx: -0.96em; --stroke: 0px; }
+}
+
+/* Section titles fill as they rise toward the reading line: full by the time
+   the title is a little above the middle of the screen (or when a menu link
+   lands on it), empty again if you scroll back up. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-title.liquid {
+      animation: liquid-fill linear both;
+      animation-timeline: view();
+      animation-range: cover 8% cover 46%;
+    }
+  }
 }
 
 .section-subtitle {
@@ -576,8 +652,13 @@ html[data-theme='dark'] .mark {
 }
 
 /* ---------------------------------------------------------------
-   Theme switch: desktop grows the new theme out of the button (view
-   transition); everything else cross-fades colours.
+   Theme switch: on desktop the new theme pours out of the cup and fills the
+   screen (view transition, ThemeToggle.astro animates the two mask layers:
+   a 7px stream, then a wave that rises from the bottom); everything else
+   cross-fades colours. The wave tile is 720px wide and three screens tall:
+   transparent above its wavy line (a third of the way down), opaque below,
+   so the opaque part still covers the whole screen when the line reaches
+   the top.
 --------------------------------------------------------------- */
 html.theme-vt::view-transition-old(root),
 html.theme-vt::view-transition-new(root) {
@@ -591,6 +672,12 @@ html.theme-vt::view-transition-old(root) {
 
 html.theme-vt::view-transition-new(root) {
   z-index: 2;
+  -webkit-mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='300' viewBox='0 0 720 300' preserveAspectRatio='none'%3E%3Cpath d='M0 100Q90 94 180 100T360 100T540 100T720 100V300H0Z'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='300' viewBox='0 0 720 300' preserveAspectRatio='none'%3E%3Cpath d='M0 100Q90 94 180 100T360 100T540 100T720 100V300H0Z'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  mask-repeat: no-repeat, repeat-x;
+  mask-size: 0 0, 720px 300%;
+  mask-position: 0 0, 0 -2%;
 }
 
 html.theme-fade,

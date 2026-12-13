@@ -293,6 +293,13 @@ const navLinks = [
     background: color-mix(in srgb, var(--color-mustard) 55%, transparent);
   }
 
+  /* On espresso the cream text needs a darker pill (55% mustard gave
+     3.7:1); a mustard ring keeps it apart from the hover state */
+  :global(html[data-theme='dark']) .nav-link.active {
+    background: color-mix(in srgb, var(--color-mustard) 26%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-mustard) 70%, transparent);
+  }
+
   .nav-actions {
     display: flex;
     align-items: center;

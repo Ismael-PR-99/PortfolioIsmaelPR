@@ -37,25 +37,22 @@ const socialLinks = [
 ] as const;
 ---
 
-<section id="contact" class="contact-section" data-band="night" data-play data-play-loop>
+<section id="contact" class="contact-section" data-band="night" data-play>
   <!-- The top of the band is the surface of a cup of coffee: it rises when
-       the section comes into view and drops fall into it now and then -->
-  <div class="coffee-edge" aria-hidden="true">
-    <svg class="surface" viewBox="0 0 1440 80" preserveAspectRatio="none" focusable="false">
-      <path class="surface-body" d="M0 32Q180 12 360 32T720 32T1080 32T1440 32V80H0Z" />
-      <path class="surface-crema" d="M0 32Q180 12 360 32T720 32T1080 32T1440 32" />
-    </svg>
-  </div>
-  <div class="drip" aria-hidden="true">
-    <span class="drop"></span>
-    <span class="ring"></span>
-    <span class="ring ring-2"></span>
-    <span class="jet"></span>
+       it comes into view and moves with the page as you scroll (script
+       below). The drawing is two screens wide so its waves can travel. -->
+  <div class="coffee-edge" aria-hidden="true" data-play-trigger>
+    <div class="surface-rise">
+      <svg class="surface" viewBox="0 0 2880 80" preserveAspectRatio="none" focusable="false">
+        <path class="surface-body" d="M0 32Q180 12 360 32T720 32T1080 32T1440 32T1800 32T2160 32T2520 32T2880 32V80H0Z" />
+        <path class="surface-crema" d="M0 32Q180 12 360 32T720 32T1080 32T1440 32T1800 32T2160 32T2520 32T2880 32" />
+      </svg>
+    </div>
   </div>
 
   <div class="container">
     <header class="section-head">
-      <h2 class="section-title">{t('contact.title')}</h2>
+      <h2 class="section-title liquid">{t('contact.title')}</h2>
       <p
         class="section-subtitle"
         set:html={t('contact.subtitle').replace('\n', '<br />')}
@@ -251,10 +248,19 @@ const socialLinks = [
 
   /* a quarter taller than the edge, so it can overshoot as it rises
      without showing its bottom */
+  .surface-rise {
+    height: 125%;
+  }
+
+  /* Two screens wide: one wave period is a quarter of it, which is how far
+     the script slides it. It grows taller about its middle line (32 of 80)
+     when the coffee is stirred. */
   .surface {
     display: block;
-    width: 100%;
-    height: 125%;
+    width: 200%;
+    height: 100%;
+    transform-origin: 0 40%;
+    will-change: transform;
   }
 
   .surface-body {
@@ -268,7 +274,7 @@ const socialLinks = [
     vector-effect: non-scaling-stroke;
   }
 
-  .is-armed .surface {
+  .is-armed .surface-rise {
     animation: surface-rise 1.3s var(--ease-out-soft) 0.15s both var(--play);
   }
 
@@ -276,94 +282,6 @@ const socialLinks = [
     from { transform: translateY(100%); }
     60% { transform: translateY(-9%); }
     82% { transform: translateY(3%); }
-  }
-
-  /* A drop forms, falls, sinks into the surface with two rings and a little
-     bounce, every 5.5 s while the section is on screen. At 74% of the width
-     the wave crosses its middle line, half the edge's height up: --hit. */
-  .drip {
-    --from: calc(1rem - var(--section-pad));
-    --hit: calc(var(--edge-h) * -0.5);
-    display: none;
-    position: absolute;
-    top: 0;
-    left: 74%;
-    pointer-events: none;
-  }
-
-  .is-armed .drip {
-    display: block;
-  }
-
-  .drop,
-  .ring,
-  .jet {
-    position: absolute;
-    top: 0;
-    left: 0;
-    opacity: 0;
-    animation: 5.5s 1.4s infinite var(--loop);
-  }
-
-  .drop {
-    width: 0.8rem;
-    height: 0.8rem;
-    margin: -0.4rem 0 0 -0.4rem;
-    border-radius: 0 50% 50% 50%;
-    background: var(--color-bg);
-    rotate: 45deg;
-    animation-name: drip-fall;
-  }
-
-  .ring {
-    width: 3.5rem;
-    height: 0.7rem;
-    margin: -0.35rem 0 0 -1.75rem;
-    border: 2px solid var(--crema);
-    border-radius: 50%;
-    translate: 0 var(--hit);
-    animation-name: drip-ring;
-  }
-
-  .ring-2 {
-    animation-name: drip-ring-2;
-  }
-
-  .jet {
-    width: 0.4rem;
-    height: 0.4rem;
-    margin: -0.2rem 0 0 -0.2rem;
-    border-radius: 50%;
-    background: var(--color-bg);
-    translate: 0 var(--hit);
-    animation-name: drip-jet;
-  }
-
-  @keyframes drip-fall {
-    0% { translate: 0 var(--from); scale: 0; opacity: 1; }
-    9% { translate: 0 var(--from); scale: 1; opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-    17% { translate: 0 var(--hit); scale: 1; opacity: 1; }
-    17.5%, 100% { translate: 0 var(--hit); scale: 1; opacity: 0; }
-  }
-
-  @keyframes drip-ring {
-    0%, 17% { scale: 0.15; opacity: 0; }
-    18% { opacity: 0.9; }
-    44%, 100% { scale: 1; opacity: 0; }
-  }
-
-  @keyframes drip-ring-2 {
-    0%, 22% { scale: 0.15; opacity: 0; }
-    23% { opacity: 0.7; }
-    52%, 100% { scale: 0.75; opacity: 0; }
-  }
-
-  @keyframes drip-jet {
-    0%, 17.5% { translate: 0 var(--hit); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-    18% { opacity: 1; }
-    23% { translate: 0 calc(var(--hit) - 1.1rem); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
-    28% { translate: 0 var(--hit); opacity: 1; }
-    28.5%, 100% { translate: 0 var(--hit); opacity: 0; }
   }
 
   /* ---- CV card ---- */
@@ -397,3 +315,54 @@ const socialLinks = [
     }
   }
 </style>
+
+<script>
+  // The coffee at the top of the band moves with the page: scrolling stirs
+  // it, which raises its waves and sets them travelling, and it settles back
+  // to still within a couple of seconds once you stop. Only transforms on
+  // one layer, and only while the edge is on screen; still with reduced
+  // motion, and without JS it simply stays as drawn.
+  const edge = document.querySelector<HTMLElement>('.coffee-edge');
+  const surface = edge?.querySelector<SVGSVGElement>('.surface');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (edge && surface && 'IntersectionObserver' in window) {
+    let energy = 0;
+    let phase = 0;
+    let raf = 0;
+    let last = 0;
+    let lastY = window.scrollY;
+    let visible = false;
+
+    const frame = (now: number) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      energy *= Math.pow(0.3, dt);
+      phase = (phase + dt * (0.1 + 0.8 * energy)) % 1;
+      // one wave period is a quarter of the drawing's width
+      surface.style.transform = `translateX(${(-25 * phase).toFixed(2)}%) scaleY(${(1 + 0.9 * energy).toFixed(3)})`;
+      if (energy > 0.005 && visible) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        raf = 0;
+        last = 0;
+      }
+    };
+
+    const stir = (amount: number) => {
+      if (reduced.matches || !visible) return;
+      energy = Math.min(1, energy + amount);
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      stir(Math.min(0.25, Math.abs(y - lastY) / 900));
+      lastY = y;
+    }, { passive: true });
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) stir(0.35);
+    }).observe(edge);
+  }
+</script>
