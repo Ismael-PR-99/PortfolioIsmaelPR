@@ -23,6 +23,7 @@
     uniform vec2  u_res;
     uniform float u_time;
     uniform float u_dark;
+    uniform float u_lift;
 
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 
@@ -41,7 +42,12 @@
 
     void main() {
       vec2 uv = gl_FragCoord.xy / u_res.xy;
-      vec2 p  = uv * vec2(u_res.x / u_res.y, 1.0) * 1.6;
+      // u_lift (touch screens only): the bottom share of the layer that fades
+      // to nothing, so the page meets Safari's bottom bar in its flat colour.
+      // The picture is drawn above the fade, thick smoke included.
+      float fade = u_lift > 0.0 ? smoothstep(0.0, u_lift, uv.y) : 1.0;
+      uv.y = (uv.y - u_lift) / (1.0 - u_lift);
+      vec2 p  = uv * vec2(u_res.x / (u_res.y * (1.0 - u_lift)), 1.0) * 1.6;
       float t = u_time * 0.035;
 
       // Smoke rises: the whole field drifts up, and a slow warp curls it
@@ -61,10 +67,10 @@
       float wisp = smoothstep(0.42, 0.85, f);
 
       // Thicker toward the bottom and the sides, lighter where the text sits
-      float base  = mix(1.0, 0.55, uv.y);
+      float base  = mix(1.0, 0.55, clamp(uv.y, 0.0, 1.0));
       float sides = mix(0.65, 1.0, smoothstep(0.15, 0.55, abs(uv.x - 0.5)));
       float strength = mix(0.42, 0.32, u_dark);
-      float alpha = clamp(wisp * base * sides * strength, 0.0, 1.0);
+      float alpha = clamp(wisp * base * sides * strength, 0.0, 1.0) * fade;
       gl_FragColor = vec4(col * alpha, alpha);
     }
   `;
@@ -106,6 +112,7 @@
     const uRes = gl.getUniformLocation(prog, 'u_res');
     const uTime = gl.getUniformLocation(prog, 'u_time');
     const uDark = gl.getUniformLocation(prog, 'u_dark');
+    const uLift = gl.getUniformLocation(prog, 'u_lift');
     const setTheme = () => gl.uniform1f(uDark, document.documentElement.dataset.theme === 'dark' ? 1 : 0);
     setTheme();
 
@@ -119,6 +126,8 @@
       canvas.height = h;
       gl.viewport(0, 0, w, h);
       gl.uniform2f(uRes, w, h);
+      // Touch screens: the bottom 160px of the layer fade out
+      gl.uniform1f(uLift, touch.matches ? Math.min(0.5, 160 / canvas.clientHeight) : 0);
       return true;
     };
 
@@ -183,5 +192,16 @@
 
   #smoke.on {
     opacity: 1;
+  }
+
+  /* iOS 26 Safari never draws fixed layers under its bottom bar and fills
+     that strip with the flat page colour. On touch screens the smoke stops
+     short of the bottom and its last 160px fade out (u_lift in the shader),
+     so the page meets the strip in the same colour instead of a seam. */
+  @media (hover: none) {
+    #smoke {
+      height: calc(100vh - 8rem);
+      height: calc(100lvh - 8rem);
+    }
   }
 </style>
