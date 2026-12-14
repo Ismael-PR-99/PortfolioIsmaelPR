@@ -25,9 +25,14 @@ export function getNowPath(lang: Lang): string {
   return lang === 'es' ? `${BASE_URL}/ahora/` : `${BASE_URL}/en/now/`;
 }
 
-/** Same page in the other language (the "now" page has its own pair). */
+export function getQrPath(lang: Lang): string {
+  return `${getHomePath(lang)}qr/`;
+}
+
+/** Same page in the other language (the "now" and QR pages exist in both). */
 export function getAlternatePath(lang: Lang, pathname = ''): string {
   const other = getAlternateLang(lang);
   if (/\/(ahora|now)\/?$/.test(pathname)) return getNowPath(other);
+  if (/\/qr\/?$/.test(pathname)) return getQrPath(other);
   return getHomePath(other);
 }

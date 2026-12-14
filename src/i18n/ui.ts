@@ -91,6 +91,7 @@ export const ui = {
     'contact.linkedin.desc': 'Perfil profesional',
     'contact.github.desc': 'Código y proyectos',
     'contact.instagram.desc': 'Día a día',
+    'contact.qr.desc': 'Código QR de este portfolio',
     'contact.cv.divider': 'o descarga mi CV',
     'contact.cv.btn': 'Descargar CV (PDF)',
 
@@ -182,6 +183,7 @@ export const ui = {
     'contact.linkedin.desc': 'Professional profile',
     'contact.github.desc': 'Code and projects',
     'contact.instagram.desc': 'Day to day',
+    'contact.qr.desc': 'QR code for this portfolio',
     'contact.cv.divider': 'or download my CV',
     'contact.cv.btn': 'Download CV (PDF)',
 

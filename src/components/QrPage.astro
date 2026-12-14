@@ -1,0 +1,155 @@
+---
+// A page made to be shown on a screen: the QR opens the portfolio on the
+// visitor's phone, where the contact section is one tap away.
+import QRCode from 'qrcode';
+import { CONTACT, PROFILE, SITE_URL, SOCIALS } from '@config/site';
+import { type Lang } from '@i18n/ui';
+import { getHomePath } from '@i18n/utils';
+
+interface Props { lang?: Lang; }
+const { lang = 'es' } = Astro.props;
+const es = lang === 'es';
+const home = getHomePath(lang);
+const portfolioUrl = `${SITE_URL}${home}`;
+
+// Espresso modules on the cream card: dark on light, the way phones read it best
+const qrSvg = await QRCode.toString(portfolioUrl, {
+  type: 'svg',
+  errorCorrectionLevel: 'M',
+  margin: 0,
+  color: { dark: '#2a1a12', light: '#0000' },
+});
+---
+
+<section class="qr-page">
+  <div class="container qr-inner">
+    <a class="qr-back" href={home}>← {es ? 'Volver al portfolio' : 'Back to portfolio'}</a>
+
+    <h1 class="qr-title">{es ? 'Escanéalo' : 'Scan me'}</h1>
+    <p class="qr-lead">
+      {es
+        ? 'Abre la cámara de tu móvil, apunta al código y verás mi portfolio. Desde ahí puedes escribirme.'
+        : 'Open your phone’s camera, point it at the code and you’ll see my portfolio. From there you can get in touch.'}
+    </p>
+
+    <a
+      class="qr-card"
+      href={portfolioUrl}
+      aria-label={es ? `Código QR del portfolio: ${portfolioUrl}` : `Portfolio QR code: ${portfolioUrl}`}
+    >
+      <span class="qr-code" aria-hidden="true" set:html={qrSvg} />
+      <span class="qr-name">{PROFILE.name}</span>
+      <span class="qr-url">{portfolioUrl.replace('https://', '')}</span>
+    </a>
+
+    <div class="qr-ctas">
+      <a class="btn btn-primary" href={`mailto:${CONTACT.email}`}>{es ? 'Escríbeme' : 'Email me'}</a>
+      <a class="btn btn-ghost" href={SOCIALS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .qr-page {
+    padding-top: calc(var(--nav-h) + clamp(2rem, 5vw, 3.5rem));
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+  }
+
+  .qr-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .qr-back {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-cta);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
+  }
+
+  .qr-title {
+    margin: 0.35rem 0 1rem;
+    font-size: clamp(3rem, 2rem + 5vw, 5.5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+  }
+
+  .qr-lead {
+    max-width: 30rem;
+    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  /* Cream paper with a mustard block behind it, like the other colour blocks;
+     it stays light in both themes so the code keeps its contrast */
+  .qr-card {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    width: min(100%, 20rem);
+    margin-block: clamp(2rem, 5vw, 3rem);
+    padding: 1.5rem 1.5rem 1.25rem;
+    border-radius: var(--radius-xl);
+    background: #f8eedf;
+    color: #2a1a12;
+    text-decoration: none;
+    box-shadow: 0.6rem 0.6rem 0 var(--color-mustard);
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+  }
+
+  @media (hover: hover) {
+    .qr-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 0.9rem 0.9rem 0 var(--color-mustard);
+    }
+  }
+
+  .qr-card:focus-visible {
+    outline: 3px solid var(--color-cta);
+    outline-offset: 6px;
+  }
+
+  .qr-code,
+  .qr-code :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .qr-code {
+    margin-bottom: 0.65rem;
+  }
+
+  .qr-name {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 750;
+    line-height: 1.2;
+  }
+
+  .qr-url {
+    font-size: 0.875rem;
+    color: #594034;
+    overflow-wrap: anywhere;
+  }
+
+  .qr-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+</style>
