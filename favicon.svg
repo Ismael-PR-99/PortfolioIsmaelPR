@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A piña on a 70s café tile (the green of the site palette).
+       Bold shapes so it still reads at 16 px in a browser tab. -->
+  <defs><clipPath id="b"><ellipse cx="32" cy="41.5" rx="13.5" ry="16.8"/></clipPath></defs>
+  <rect width="64" height="64" rx="15" fill="#1f5f4f"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="12" fill="none" stroke="#f6eedf" stroke-opacity=".22" stroke-width="1.4"/>
+  <g fill="#7cc4ae" transform="translate(0 1)">
+    <path d="M9.5 20C17 19.5 24.5 22.5 30 29L26.5 31.5C21.5 26 16 22.5 9.5 20Z" fill="#5fae97"/>
+    <path d="M54.5 20C47 19.5 39.5 22.5 34 29L37.5 31.5C42.5 26 48 22.5 54.5 20Z" fill="#5fae97"/>
+    <path d="M18.5 8.5C25 12.5 29.5 19 31.5 28L27.5 29.5C25.5 21.5 22.5 15 18.5 8.5Z"/>
+    <path d="M45.5 8.5C39 12.5 34.5 19 32.5 28L36.5 29.5C38.5 21.5 41.5 15 45.5 8.5Z"/>
+    <path d="M32 4C36 11 36.8 19.5 34.2 29H29.8C27.2 19.5 28 11 32 4Z" fill="#a9dccb"/>
+  </g>
+  <ellipse cx="32" cy="41.5" rx="13.5" ry="16.8" fill="#e8913a"/>
+  <ellipse cx="27.5" cy="38.5" rx="13.5" ry="16.8" fill="#f1be4b" clip-path="url(#b)"/>
+  <g clip-path="url(#b)">
+    <path d="M14.5 -21.0L49.5 14.0M14.5 -11.0L49.5 24.0M14.5 -1.0L49.5 34.0M14.5 9.0L49.5 44.0M14.5 19.0L49.5 54.0M14.5 29.0L49.5 64.0M14.5 39.0L49.5 74.0M14.5 49.0L49.5 84.0M14.5 59.0L49.5 94.0M14.5 69.0L49.5 104.0M14.5 79.0L49.5 114.0M14.5 14.0L49.5 -21.0M14.5 24.0L49.5 -11.0M14.5 34.0L49.5 -1.0M14.5 44.0L49.5 9.0M14.5 54.0L49.5 19.0M14.5 64.0L49.5 29.0M14.5 74.0L49.5 39.0M14.5 84.0L49.5 49.0M14.5 94.0L49.5 59.0M14.5 104.0L49.5 69.0M14.5 114.0L49.5 79.0" stroke="#3e2a21" stroke-width="1.6" stroke-opacity=".7" stroke-linecap="round" fill="none"/>
+    <g fill="#3e2a21" fill-opacity=".85"><circle cx="37.0" cy="26.5" r="1.7"/><circle cx="42.0" cy="31.5" r="1.7"/><circle cx="27.0" cy="26.5" r="1.7"/><circle cx="32.0" cy="31.5" r="1.7"/><circle cx="37.0" cy="36.5" r="1.7"/><circle cx="42.0" cy="41.5" r="1.7"/><circle cx="22.0" cy="31.5" r="1.7"/><circle cx="27.0" cy="36.5" r="1.7"/><circle cx="32.0" cy="41.5" r="1.7"/><circle cx="37.0" cy="46.5" r="1.7"/><circle cx="42.0" cy="51.5" r="1.7"/><circle cx="22.0" cy="41.5" r="1.7"/><circle cx="27.0" cy="46.5" r="1.7"/><circle cx="32.0" cy="51.5" r="1.7"/><circle cx="37.0" cy="56.5" r="1.7"/><circle cx="22.0" cy="51.5" r="1.7"/><circle cx="27.0" cy="56.5" r="1.7"/></g>
+  </g>
+  <ellipse cx="25.2" cy="33.9" rx="2.4" ry="4.6" fill="#fff3d6" opacity="0.3" transform="rotate(25 25.2 33.9)"/>
+</svg>
