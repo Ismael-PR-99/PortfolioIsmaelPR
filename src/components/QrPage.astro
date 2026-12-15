@@ -19,6 +19,18 @@ const qrSvg = await QRCode.toString(portfolioUrl, {
   margin: 0,
   color: { dark: '#2a1a12', light: '#0000' },
 });
+
+// A browser that darkens pages by itself (BaseLayout, .forced-dark) inverts
+// the SVG's modules and the card under them, so the code loses its
+// contrast. Bitmaps are left alone: there the code is a PNG that carries its
+// own light margin, the quiet zone scanners need.
+const qrPngSize = (QRCode.create(portfolioUrl, { errorCorrectionLevel: 'M' }).modules.size + 4) * 8;
+const qrPng = await QRCode.toDataURL(portfolioUrl, {
+  errorCorrectionLevel: 'M',
+  margin: 2,
+  scale: 8,
+  color: { dark: '#2a1a12', light: '#f8eedf' },
+});
 ---
 
 <section class="qr-page">
@@ -37,7 +49,7 @@ const qrSvg = await QRCode.toString(portfolioUrl, {
       href={portfolioUrl}
       aria-label={es ? `Código QR del portfolio: ${portfolioUrl}` : `Portfolio QR code: ${portfolioUrl}`}
     >
-      <span class="qr-code" aria-hidden="true" set:html={qrSvg} />
+      <span class="qr-code" aria-hidden="true"><Fragment set:html={qrSvg} /><img class="qr-png" src={qrPng} alt="" width={qrPngSize} height={qrPngSize} /></span>
       <span class="qr-name">{PROFILE.name}</span>
       <span class="qr-url">{portfolioUrl.replace('https://', '')}</span>
     </a>
@@ -79,7 +91,7 @@ const qrSvg = await QRCode.toString(portfolioUrl, {
 
   .qr-title {
     margin: 0.35rem 0 1rem;
-    font-size: clamp(3rem, 2rem + 5vw, 5.5rem);
+    font-size: min(clamp(3rem, 2rem + 5vw, 5.5rem), 17vw);
     font-weight: 900;
     line-height: 0.95;
     letter-spacing: -0.025em;
@@ -131,6 +143,31 @@ const qrSvg = await QRCode.toString(portfolioUrl, {
 
   .qr-code {
     margin-bottom: 0.65rem;
+  }
+
+  .qr-png {
+    display: none;
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    image-rendering: pixelated;
+  }
+
+  :global(html.forced-dark) .qr-png {
+    display: block;
+  }
+
+  :global(html.forced-dark) .qr-code :global(svg) {
+    display: none;
+  }
+
+  :global(html.forced-dark) .qr-card {
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+  }
+
+  :global(html.forced-dark) .qr-url {
+    color: var(--color-text-muted);
   }
 
   .qr-name {

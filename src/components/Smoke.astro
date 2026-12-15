@@ -17,14 +17,25 @@
   const canvas = document.getElementById('smoke') as HTMLCanvasElement | null;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const touch = window.matchMedia('(hover: none)');
+  // Phones with a stylus (Galaxy S Ultra, Note) report a hovering pointer
+  const mobile =
+    (navigator as Navigator & { userAgentData?: { mobile: boolean } }).userAgentData?.mobile ??
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
   const VERT = `
     attribute vec2 p;
     void main() { gl_Position = vec4(p, 0.0, 1.0); }
   `;
 
+  // mediump is a 16-bit float on phone GPUs (Mali, Adreno): the noise's
+  // hash overflows it (above 65504) and every pixel turns NaN. highp where
+  // the GPU has it, and no smoke where it doesn't (init).
   const FRAG = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
     precision mediump float;
+    #endif
     uniform vec2  u_res;
     uniform float u_time;
     uniform float u_dark;
@@ -151,6 +162,8 @@
     const gl = (canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }) ||
       canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
     if (!gl) return;
+    const high = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+    if (!high || high.precision === 0) return;
 
     // Asking for a compile or link status waits until the driver has built
     // the program, which blocks the page for tens of milliseconds on a cold
@@ -214,7 +227,7 @@
       return true;
     };
 
-    const still = () => reduced.matches || touch.matches;
+    const still = () => reduced.matches || touch.matches || mobile;
     let last = 40;
     const drawAt = (seconds: number) => {
       last = seconds;

@@ -70,8 +70,8 @@ const t = useTranslations(lang);
      security green for security */
   .stack-list > div:nth-child(-n + 2) dd span {
     border-color: transparent;
-    background: var(--color-mustard);
-    color: #2a1a12;
+    background: var(--block-mustard, var(--color-mustard));
+    color: var(--on-block, #2a1a12);
   }
 
   .stack-list > div:nth-child(2) dd span {

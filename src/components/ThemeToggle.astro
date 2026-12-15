@@ -122,7 +122,11 @@ const label = lang === 'es' ? 'Cambiar entre modo claro y oscuro' : 'Switch betw
       from: (e.currentTarget as HTMLElement).getBoundingClientRect(),
       next,
       apply,
-      reveal: Boolean(document.startViewTransition) && !touch.matches && 'userAgentData' in navigator,
+      reveal:
+        Boolean(document.startViewTransition) &&
+        !touch.matches &&
+        'userAgentData' in navigator &&
+        !(navigator as Navigator & { userAgentData?: { mobile: boolean } }).userAgentData?.mobile,
     })
       .catch(() => apply(next))
       .finally(() => {

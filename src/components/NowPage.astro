@@ -207,11 +207,11 @@ const next = es
     gap: 0.45rem;
     padding: 1.25rem 1.2rem 1.35rem;
     border-radius: var(--radius-lg);
-    background: var(--color-mustard);
-    color: #2a1a12;
+    background: var(--block-mustard, var(--color-mustard));
+    color: var(--on-block, #2a1a12);
   }
 
-  .stats li:nth-child(2) { background: var(--color-caramel); }
+  .stats li:nth-child(2) { background: var(--block-caramel, var(--color-caramel)); }
 
   /* the security figure: green, as on the home page */
   .stats li:nth-child(3) {

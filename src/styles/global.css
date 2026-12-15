@@ -174,6 +174,34 @@ html[data-theme='dark'] {
 }
 
 /* ---------------------------------------------------------------
+   Forced darkening (detected in BaseLayout): the page is espresso, and
+   the browser may still recolour it by brightness, inverting backgrounds
+   brighter than about 205 (of 255) and text darker than about 150. A
+   pair survives when both of its colours flip or neither does, so the
+   blocks that carried dark ink on mustard or caramel turn deep ochre and
+   caramel with cream letters, and the night band stays cocoa.
+--------------------------------------------------------------- */
+html.forced-dark {
+  --color-cta: #a8561e;
+  --color-cta-hover: #94491a;
+  --color-on-cta: #fff8ee;
+  --block-mustard: #8a5f12;
+  --block-caramel: #a8561e;
+  --on-block: #fff8ee;
+  --on-block-muted: #f8eedf;
+  --band-night: #3e2a21;
+}
+
+html.forced-dark [data-band='night'] {
+  --color-cta: #a8561e;
+  --color-cta-hover: #94491a;
+}
+
+html.forced-dark .theme-toggle {
+  display: none;
+}
+
+/* ---------------------------------------------------------------
    Bands (home page). Each banded section redefines the surface tokens
    locally, so everything inside adapts without per-component rules. The
    night band takes the other theme's palette: cocoa on the light page,
@@ -242,7 +270,7 @@ html[data-theme='dark'] [data-band='2'] {
   --btn-shadow: #1a110c;
 }
 
-html[data-theme='dark'] [data-band='night'] {
+html[data-theme='dark']:not(.forced-dark) [data-band='night'] {
   --color-bg-elevated: #f3e6d3;
   --color-bg-card: #d9c3a2;
   --color-bg-sunken: #d4bb96;
@@ -405,7 +433,7 @@ section {
 }
 
 .section-title {
-  font-size: var(--step-4);
+  font-size: min(var(--step-4), 14vw);
   font-weight: 850;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -420,6 +448,10 @@ section {
    text, which is all you get when printing, in forced colours, with
    reduced motion or where the animation never runs.
    --lvl: liquid level (0% empty, 100% full); --wx moves the bubbles.
+   --wet: 1 while the coffee is painted through the letters, 0 once they
+   are full and the letters take their own colour again. A browser that
+   darkens pages by itself repaints gradients as backgrounds and letters
+   as text, so gradient letters at rest could end dark on dark.
 --------------------------------------------------------------- */
 @property --lvl {
   syntax: '<percentage>';
@@ -439,6 +471,12 @@ section {
   initial-value: 0px;
 }
 
+@property --wet {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .liquid {
     --liquid: var(--color-text);
@@ -448,11 +486,13 @@ section {
     --lvl: 100%;
     --wx: 0px;
     --stroke: 0px;
+    --wet: 0;
     /* the painted area must cover accents and descenders, which overflow the
        line box: padding grows it, the negative margin keeps the layout */
     padding-block: 0.14em;
     margin-block: -0.14em;
     -webkit-text-fill-color: transparent;
+    -webkit-text-fill-color: color-mix(in srgb, currentColor calc(100% - var(--wet) * 100%), transparent);
     -webkit-text-stroke: var(--stroke) var(--liquid);
     /* coffee on top of the bubbles, so only their upper halves show */
     background-image:
@@ -466,10 +506,20 @@ section {
   }
 }
 
+/* Forced darkening repaints the coffee, a gradient, as a background: cream
+   turns dark on the dark page and only the outline shows while it rises.
+   Latte (brightness 200) stays as a background and as text, so the fill
+   shows and the letters keep the same colour once full. */
+html.forced-dark .liquid {
+  --liquid: #dcc5a0;
+  color: #dcc5a0;
+}
+
 @keyframes liquid-fill {
-  0% { --lvl: 0%; --wx: 0px; --stroke: 0.022em; }
+  0% { --lvl: 0%; --wx: 0px; --stroke: 0.022em; --wet: 1; }
   85% { --stroke: 0.022em; }
-  100% { --lvl: 100%; --wx: -0.96em; --stroke: 0px; }
+  99% { --wet: 1; }
+  100% { --lvl: 100%; --wx: -0.96em; --stroke: 0px; --wet: 0; }
 }
 
 /* Section titles fill as they rise toward the reading line: full by the time
@@ -518,9 +568,9 @@ section {
    becomes a solid mustard label with dark text (9.7:1). Still a gradient,
    so the hero can paint it in from the left. */
 html[data-theme='dark'] .mark {
-  background: linear-gradient(var(--color-mustard), var(--color-mustard)) no-repeat;
+  background: linear-gradient(var(--block-mustard, var(--color-mustard)), var(--block-mustard, var(--color-mustard))) no-repeat;
   background-size: 100% 100%;
-  color: #2a1a12;
+  color: var(--on-block, #2a1a12);
   padding-inline: 0.22em;
   margin-inline: -0.22em;
   border-radius: 0.2em;
@@ -779,7 +829,15 @@ a, button, summary, label, input, select {
   border-radius: 4px;
 }
 
+/* Text at 200 % on Android zooms the page to about 210 CSS pixels: a long
+   word may break rather than spill past the edge */
+@media (max-width: 250px) {
+  body {
+    overflow-wrap: anywhere;
+  }
+}
+
 ::selection {
-  background: var(--color-mustard);
-  color: #2a1a12;
+  background: var(--block-mustard, var(--color-mustard));
+  color: var(--on-block, #2a1a12);
 }

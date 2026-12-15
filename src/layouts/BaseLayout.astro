@@ -119,13 +119,39 @@ const jsonLd = {
       // Theme before first paint: café con leche unless the visitor chose
       // espresso. New key: choices saved while dark was the default
       // ('portfolio-theme') no longer apply.
+      // Some browsers repaint light pages dark on their own: Samsung
+      // Internet by default when the phone is in dark mode, Chrome with
+      // "darken websites". They recolour by brightness, so dark ink on a
+      // mustard block turns light and gradient text vanishes. When one
+      // does, the page goes espresso (.forced-dark in global.css) and the
+      // theme button goes away, as the browser decides. Chromium reports
+      // it through the canvas colour of a light element; Samsung ignores
+      // color-scheme, so its own setting is inferred from dark mode.
       (function () {
         var theme = 'light';
+        var root = document.documentElement;
+        var forced = false;
+        try {
+          if (!matchMedia('(forced-colors: active)').matches) {
+            var probe = document.createElement('div');
+            probe.style.cssText = 'display:none;background-color:canvas;color-scheme:light';
+            root.appendChild(probe);
+            var c = /^rgba?\((\d+), (\d+), (\d+)/.exec(getComputedStyle(probe).backgroundColor);
+            root.removeChild(probe);
+            forced =
+              (c !== null && +c[1] + +c[2] + +c[3] < 384) ||
+              (/SamsungBrowser/i.test(navigator.userAgent) && matchMedia('(prefers-color-scheme: dark)').matches);
+          }
+        } catch (e) {}
         try {
           localStorage.removeItem('portfolio-theme');
           if (localStorage.getItem('portfolio-theme-v2') === 'dark') theme = 'dark';
         } catch (e) {}
-        document.documentElement.dataset.theme = theme;
+        if (forced) {
+          theme = 'dark';
+          root.classList.add('forced-dark');
+        }
+        root.dataset.theme = theme;
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', theme === 'dark' ? '#2a1d16' : '#f6eedf');
       })();

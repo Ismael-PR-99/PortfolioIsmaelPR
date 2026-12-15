@@ -455,6 +455,18 @@ const navLinks = [
     }
   }
 
+  /* Large text on Android zooms the page below 300 CSS pixels: the
+     language button shows only the language it switches to */
+  @media (max-width: 300px) {
+    .nav-inner {
+      gap: 0.5rem;
+    }
+    .lang-current,
+    .lang-sep {
+      display: none;
+    }
+  }
+
   /* Phones held sideways: one row only, the strip would eat the screen */
   @media (orientation: landscape) and (max-height: 500px) {
     .nav-sections {
