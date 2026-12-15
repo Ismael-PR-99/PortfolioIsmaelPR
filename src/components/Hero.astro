@@ -371,11 +371,11 @@ const lines = [[first], rest].map((words) =>
     gap: 0.35rem;
     padding: 1rem 1.1rem 1.05rem;
     border-radius: var(--radius-lg);
-    color: #2a1a12;
+    color: var(--on-block, #2a1a12);
   }
 
-  .stat.is-mustard { background: var(--color-mustard); }
-  .stat.is-caramel { background: var(--color-caramel); }
+  .stat.is-mustard { background: var(--block-mustard, var(--color-mustard)); }
+  .stat.is-caramel { background: var(--block-caramel, var(--color-caramel)); }
   .stat.is-green { background: var(--color-green-block); color: var(--color-on-green); }
 
   .stat-num {
@@ -409,6 +409,18 @@ const lines = [[first], rest].map((words) =>
       flex: none;
       min-width: 5.4em;
       font-size: min(2.1rem, 9.5cqi);
+    }
+  }
+
+  /* Text at 200 % on Android (about 210 CSS pixels): figure above label */
+  @container results (max-width: 14rem) {
+    .stat {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+    }
+    .stat-num {
+      min-width: 0;
     }
   }
 
@@ -583,6 +595,14 @@ const lines = [[first], rest].map((words) =>
     }
   }
 
+  /* Large text on Android zooms the page down to 260–300 CSS pixels: the
+     two buttons stack rather than spill past the edge */
+  @container intro (max-width: 16.5rem) {
+    .hero-ctas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   /* ---------------------------------------------------------------
      Phones held sideways: copy on the left, photo on the right, one screen.
   --------------------------------------------------------------- */
@@ -628,6 +648,20 @@ const lines = [[first], rest].map((words) =>
     }
     .portrait-block {
       translate: 10px 10px;
+    }
+  }
+
+  /* Sideways on a short screen (iPhone SE, or large text on Android): the
+     copy no longer fits one screen, so the block grows with it and the
+     photo keeps a fixed size */
+  @media (orientation: landscape) and (max-height: 359px) {
+    .hero-first {
+      height: auto;
+      min-height: 0;
+    }
+    .portrait {
+      width: min(9rem, 28vw);
+      height: auto;
     }
   }
 

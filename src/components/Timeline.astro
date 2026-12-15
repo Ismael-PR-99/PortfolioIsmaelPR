@@ -303,6 +303,13 @@ function badgeLabel(badge: string, l: Lang): string {
     white-space: nowrap;
   }
 
+  /* Text at 200 % on Android (about 210 CSS pixels) */
+  @media (max-width: 250px) {
+    .entry-date {
+      white-space: normal;
+    }
+  }
+
   .entry-badge {
     display: inline-flex;
     align-items: center;
@@ -316,13 +323,13 @@ function badgeLabel(badge: string, l: Lang): string {
   }
 
   .entry-badge.is-experience {
-    background: var(--color-caramel);
-    color: #2a1a12;
+    background: var(--block-caramel, var(--color-caramel));
+    color: var(--on-block, #2a1a12);
   }
 
   .entry-badge.is-education {
-    background: var(--color-mustard);
-    color: #2a1a12;
+    background: var(--block-mustard, var(--color-mustard));
+    color: var(--on-block, #2a1a12);
   }
 
   .entry-badge.is-cert {

@@ -110,6 +110,14 @@ const es = lang === 'es';
     .mini-box { height: 2.1rem; }
   }
 
+  /* Large text on Android zooms the page below 320 CSS pixels: the machine
+     sits above its terminal so the commands keep to one line */
+  @media (max-width: 319px) {
+    .mini { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+    .mini-box { width: 5.5rem; }
+    .mini-line { overflow-wrap: anywhere; }
+  }
+
   @keyframes led { 50% { opacity: 0.35; } }
   @keyframes train { 0% { transform: scaleX(0.05); } 85%, 100% { transform: scaleX(1); } }
 
